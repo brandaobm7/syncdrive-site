@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>SyncDrive — sua nuvem como uma pasta, exclusivo para Linux</title>
+<meta name="description" content="O SyncDrive mostra o Google Drive, o OneDrive, o Nextcloud e o iCloud como uma pasta do Linux. Os arquivos aparecem sem ocupar espaço e só são baixados quando você abre. Exclusivo para Linux.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+:root {
+  --fundo: #040907; --fundo-2: #07100c;
+  --tinta: #ecf7f1; --suave: #a9bcb2; --apagado: #73867c;
+  --menta: #6ff5b4; --verde: #22c57a; --verde-escuro: #0b8457; --ciano: #38d6c4; --lima: #c9f76f;
+  --linha: rgba(255, 255, 255, 0.08); --linha-forte: rgba(255, 255, 255, 0.14);
+  --vidro: rgba(255, 255, 255, 0.04);
+  --aviso: #f5b544;
+  --mola: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--fundo); }
+body {
+  margin: 0; background: var(--fundo); color: var(--tinta); overflow-x: hidden;
+  font-family: Inter, Cantarell, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+}
+a { color: var(--menta); }
+img, svg { display: block; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; letter-spacing: -0.025em; line-height: 1.12; }
+::selection { background: rgba(111, 245, 180, 0.3); }
+:focus-visible { outline: 2px solid var(--menta); outline-offset: 3px; border-radius: 8px; }
+.miolo { width: min(1160px, 100% - 40px); margin-inline: auto; }
+section { padding: 110px 0; position: relative; }
+[id] { scroll-margin-top: 96px; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Texto com as cores passando por dentro */
+.degrade {
+  font-style: normal;
+  background: linear-gradient(100deg, var(--menta), var(--ciano) 35%, var(--lima) 65%, var(--menta));
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: correr 7s linear infinite;
+}
+@keyframes correr { to { background-position: -250% 0; } }
+
+/* Barrinha que acompanha a rolagem */
+.progresso { position: fixed; inset: 0 0 auto; height: 2px; z-index: 40; transform-origin: 0 50%; transform: scaleX(var(--rolado, 0)); background: linear-gradient(90deg, var(--verde), var(--menta), var(--ciano)); }
+
+/* Barra do topo: uma pílula de vidro */
+.topo { position: fixed; inset: 14px 0 auto; z-index: 30; pointer-events: none; }
+.topo .miolo {
+  pointer-events: auto; width: min(960px, 100% - 28px); height: 58px; padding: 0 9px 0 18px;
+  display: flex; align-items: center; gap: 26px; border-radius: 999px;
+  background: rgba(8, 16, 12, 0.55); border: 1px solid var(--linha);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 10px 40px -18px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: background 0.4s, border-color 0.4s;
+}
+.topo.rolou .miolo { background: rgba(8, 16, 12, 0.82); border-color: var(--linha-forte); }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 720; font-size: 17px; color: var(--tinta); text-decoration: none; letter-spacing: -0.02em; }
+.marca img { width: 30px; height: 30px; transition: transform 0.6s var(--mola); }
+.marca:hover img { transform: rotate(-8deg) scale(1.08); }
+.topo nav { display: flex; align-items: center; gap: 24px; margin-left: auto; }
+.topo nav a:not(.botao) { color: var(--suave); text-decoration: none; font-size: 14.5px; font-weight: 520; position: relative; padding: 6px 0; transition: color 0.2s; }
+.topo nav a:not(.botao)::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; border-radius: 2px; background: var(--menta); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.3s var(--mola); }
+.topo nav a:not(.botao):hover { color: var(--tinta); }
+.topo nav a:not(.botao):hover::after { transform: scaleX(1); }
+@media (max-width: 680px) { .topo nav a:not(.botao) { display: none; } }
+
+/* Botões */
+.botao {
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 9px;
+  padding: 13px 22px; border-radius: 999px; border: 1px solid transparent; cursor: pointer;
+  font: inherit; font-weight: 680; font-size: 15.5px; text-decoration: none; white-space: nowrap;
+  transition: transform 0.25s var(--mola), box-shadow 0.3s, background 0.3s, border-color 0.3s;
+}
+.botao svg { width: 18px; height: 18px; flex: none; }
+.botao:active { transform: scale(0.97); }
+.botao.cheio { color: #04130c; background: linear-gradient(135deg, var(--menta), var(--verde)); box-shadow: 0 0 0 1px rgba(111, 245, 180, 0.35), 0 12px 34px -12px rgba(34, 197, 122, 0.75); }
+.botao.cheio::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%); transform: translateX(-120%); }
+.botao.cheio:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(111, 245, 180, 0.6), 0 18px 44px -12px rgba(34, 197, 122, 0.95); }
+.botao.cheio:hover::after { transform: translateX(120%); transition: transform 0.8s ease; }
+.botao.vazado { color: var(--tinta); background: var(--vidro); border-color: var(--linha-forte); }
+.botao.vazado:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(111, 245, 180, 0.45); transform: translateY(-2px); }
+.botao.pequeno { padding: 9px 16px; font-size: 14px; }
+
+/* Abertura */
+.abertura { padding: 168px 0 0; text-align: center; overflow: hidden; }
+.aurora { position: absolute; inset: 0; pointer-events: none; }
+.aurora i { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.55; will-change: transform; }
+.aurora i:nth-child(1) { width: 620px; height: 620px; left: -160px; top: -220px; background: #0b8457; animation: vagar-1 22s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { width: 520px; height: 520px; right: -140px; top: -60px; background: #0e6f78; opacity: 0.45; animation: vagar-2 26s ease-in-out infinite alternate; }
+.aurora i:nth-child(3) { width: 460px; height: 460px; left: 38%; top: 260px; background: #1c9a55; opacity: 0.32; animation: vagar-3 19s ease-in-out infinite alternate; }
+@keyframes vagar-1 { to { transform: translate(180px, 120px) scale(1.15); } }
+@keyframes vagar-2 { to { transform: translate(-160px, 140px) scale(0.9); } }
+@keyframes vagar-3 { to { transform: translate(-120px, -90px) scale(1.25); } }
+.malha {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px; background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 22%, #000 20%, transparent 78%); mask-image: radial-gradient(ellipse 70% 62% at 50% 22%, #000 20%, transparent 78%);
+}
+.abertura .miolo { position: relative; }
+.entra { animation: subir 0.9s var(--mola) backwards; animation-delay: calc(var(--i, 0) * 110ms + 100ms); }
+@keyframes subir { from { opacity: 0; transform: translateY(26px); filter: blur(6px); } }
+.novidade {
+  display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 999px;
+  background: var(--vidro); border: 1px solid var(--linha-forte); color: var(--suave);
+  font-size: 13.5px; font-weight: 560; text-decoration: none; transition: border-color 0.3s, color 0.3s;
+}
+.novidade b { padding: 3px 9px; border-radius: 999px; background: rgba(111, 245, 180, 0.14); color: var(--menta); font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.novidade b::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--menta); box-shadow: 0 0 0 0 rgba(111, 245, 180, 0.7); animation: pulsar 2s infinite; }
+@keyframes pulsar { 70% { box-shadow: 0 0 0 7px rgba(111, 245, 180, 0); } 100% { box-shadow: 0 0 0 0 rgba(111, 245, 180, 0); } }
+.novidade:hover { border-color: rgba(111, 245, 180, 0.5); color: var(--tinta); }
+.abertura h1 { font-size: clamp(40px, 7vw, 82px); font-weight: 760; letter-spacing: -0.045em; line-height: 1; margin: 26px auto 0; max-width: 980px; text-wrap: balance; }
+.resumo { font-size: clamp(17px, 2vw, 20px); color: var(--suave); margin: 26px auto 34px; max-width: 620px; text-wrap: pretty; }
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.nuvens { margin-top: 26px; font-size: 14px; color: var(--apagado); }
+.nuvens b { color: var(--suave); font-weight: 600; }
+
+/* Palco da demonstração: a janela chega deitada e se levanta com a rolagem */
+.palco { --p: 1; position: relative; width: min(980px, 100% - 32px); margin: 70px auto 0; perspective: 1600px; padding-bottom: 90px; }
+.js .palco { --p: 0; }
+.palco::before { content: ""; position: absolute; inset: 12% -6% 18%; border-radius: 50%; background: radial-gradient(closest-side, rgba(34, 197, 122, 0.5), transparent); filter: blur(60px); animation: respirar 6s ease-in-out infinite alternate; }
+@keyframes respirar { to { opacity: 0.55; transform: scale(1.06); } }
+.janela {
+  position: relative; text-align: left; font-size: 13px; border-radius: 18px; overflow: hidden;
+  background: #0c1511; border: 1px solid var(--linha-forte);
+  box-shadow: 0 50px 120px -40px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(111, 245, 180, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform-origin: 50% 0; transform: rotateX(calc((1 - var(--p)) * 20deg)) scale(calc(0.92 + var(--p) * 0.08));
+  will-change: transform;
+}
+.janela .barra { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #111c17; border-bottom: 1px solid var(--linha); font-weight: 600; color: var(--suave); }
+.janela .barra b { color: var(--tinta); font-weight: 650; }
+.janela .barra span { margin-left: auto; display: flex; gap: 7px; }
+.janela .barra span i { width: 11px; height: 11px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); }
+.janela .corpo { display: grid; grid-template-columns: 176px 1fr; }
+.janela .lateral { background: #0e1814; border-right: 1px solid var(--linha); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
+.janela .lateral div { padding: 8px 11px; border-radius: 9px; color: var(--suave); display: flex; align-items: center; gap: 9px; }
+.janela .lateral div.aqui { background: rgba(111, 245, 180, 0.12); color: var(--menta); font-weight: 650; }
+.janela .lateral svg { width: 16px; height: 16px; flex: none; }
+.janela .itens { position: relative; padding: 22px 20px 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 10px; align-content: start; }
+.item { text-align: center; position: relative; padding: 10px 4px 8px; border-radius: 12px; transition: background 0.3s; }
+.item.escolhido { background: rgba(111, 245, 180, 0.1); box-shadow: inset 0 0 0 1px rgba(111, 245, 180, 0.22); }
+.item .folha { width: 50px; height: 62px; margin: 0 auto 8px; border-radius: 8px; background: linear-gradient(160deg, #26342d, #18231e); border: 1px solid rgba(255, 255, 255, 0.12); position: relative; }
+.item .folha::before { content: ""; position: absolute; inset: 11px 10px auto; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); box-shadow: 0 8px 0 rgba(255, 255, 255, 0.16), 0 16px 0 rgba(255, 255, 255, 0.1); }
+.item .folha[data-tipo]::after { content: attr(data-tipo); position: absolute; left: -7px; bottom: 9px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.03em; padding: 2px 5px; border-radius: 4px; color: #fff; background: var(--cor, #5b6b63); }
+.item .folha.pasta { height: 46px; margin-top: 16px; background: linear-gradient(160deg, #2fbf82, #0f7d53); border-color: rgba(255, 255, 255, 0.2); border-radius: 4px 10px 10px 10px; }
+.item .folha.pasta::before { inset: -8px auto auto -1px; width: 22px; height: 8px; border-radius: 5px 5px 0 0; background: #2fbf82; box-shadow: none; }
+.item small { font-size: 11.5px; color: var(--suave); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Selo de cada arquivo: nuvem, baixando, neste computador, fixo */
+.selo { position: absolute; top: 5px; right: calc(50% - 38px); width: 21px; height: 21px; border-radius: 50%; background: #16231d; color: #86b6ff; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); transition: background 0.35s, color 0.35s, box-shadow 0.35s; }
+.selo svg, .selo i { position: absolute; inset: 0; margin: auto; width: 13px; height: 13px; opacity: 0; transform: scale(0.4); transition: opacity 0.25s, transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.selo i { border-radius: 50%; border: 2px solid rgba(134, 182, 255, 0.3); border-top-color: #86b6ff; animation: girar 0.8s linear infinite; }
+@keyframes girar { to { rotate: 360deg; } }
+.selo[data-estado="nuvem"] .e-nuvem, .selo[data-estado="baixando"] i, .selo[data-estado="aqui"] .e-certo, .selo[data-estado="fixo"] .e-fixo { opacity: 1; transform: none; }
+.selo[data-estado="aqui"] { background: var(--verde); color: #04130c; box-shadow: 0 0 0 4px rgba(34, 197, 122, 0.18); }
+.selo[data-estado="fixo"] { background: var(--menta); color: #04130c; box-shadow: 0 0 0 4px rgba(111, 245, 180, 0.22), 0 0 18px rgba(111, 245, 180, 0.6); }
+.menu { position: absolute; right: 18px; bottom: 16px; width: 256px; padding: 6px; border-radius: 13px; background: rgba(20, 31, 26, 0.92); border: 1px solid var(--linha-forte); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.9); opacity: 0; transform: translateY(8px) scale(0.96); transform-origin: 80% 0; transition: opacity 0.25s, transform 0.35s var(--mola); }
+.menu.aberto, html:not(.js) .menu { opacity: 1; transform: none; }
+.menu div { padding: 7px 10px; border-radius: 8px; color: var(--suave); transition: background 0.2s, color 0.2s; }
+.menu div.apontado, html:not(.js) .menu .forte { background: linear-gradient(135deg, var(--menta), var(--verde)); color: #04130c; font-weight: 650; }
+.menu hr { border: 0; border-top: 1px solid var(--linha); margin: 5px 4px; }
+.estado { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--linha); background: #0e1814; color: var(--suave); font-size: 12.5px; min-height: 40px; }
+.estado i { width: 7px; height: 7px; border-radius: 50%; background: var(--menta); flex: none; animation: pulsar 2s infinite; }
+.estado span { transition: opacity 0.2s, transform 0.2s; }
+.estado span.trocando { opacity: 0; transform: translateY(4px); }
+@media (max-width: 720px) { .janela .corpo { grid-template-columns: 1fr; } .janela .lateral { display: none; } .janela .itens { grid-template-columns: repeat(3, 1fr); padding: 16px 10px 20px; } .item:nth-child(n+7) { display: none; } .menu { width: 232px; right: 10px; } }
+
+/* Faixa que desliza */
+.faixa { padding: 26px 0; border-block: 1px solid var(--linha); background: rgba(255, 255, 255, 0.015); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.faixa .trilho { display: flex; width: max-content; animation: deslizar 38s linear infinite; }
+.faixa:hover .trilho { animation-play-state: paused; }
+.faixa ul { display: flex; gap: 14px; margin: 0; padding: 0 7px; list-style: none; }
+.faixa li { display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--linha); background: var(--vidro); color: var(--suave); font-size: 14.5px; font-weight: 560; white-space: nowrap; }
+.faixa li svg { width: 16px; height: 16px; color: var(--menta); }
+@keyframes deslizar { to { transform: translateX(-50%); } }
+
+/* Aparecer ao rolar */
+.js [data-surgir]:not(.visto) { opacity: 0; }
+.js [data-surgir].visto { animation: surgir 0.8s var(--mola) backwards; animation-delay: var(--atraso, 0s); }
+@keyframes surgir { from { opacity: 0; transform: translateY(34px) scale(0.97); filter: blur(5px); } }
+
+/* Cabeçalho de seção */
+.abre { max-width: 720px; margin-bottom: 46px; }
+.abre.centro { margin-inline: auto; text-align: center; }
+.sobretitulo { display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px; border-radius: 999px; border: 1px solid rgba(111, 245, 180, 0.25); background: rgba(111, 245, 180, 0.07); font-size: 13px; font-weight: 650; color: var(--menta); margin-bottom: 18px; }
+.sobretitulo::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--menta); }
+h2 { font-size: clamp(30px, 4.6vw, 52px); font-weight: 740; letter-spacing: -0.035em; text-wrap: balance; }
+.abre p:last-child { color: var(--suave); margin-top: 16px; font-size: 18px; text-wrap: pretty; }
+h3 { font-size: 19px; font-weight: 680; letter-spacing: -0.015em; }
+
+/* Números */
+.numeros { padding: 78px 0 0; }
+.numeros .miolo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.numero { padding: 4px 22px; border-left: 1px solid var(--linha-forte); }
+.numero strong { display: block; font-size: clamp(40px, 5vw, 62px); font-weight: 760; letter-spacing: -0.05em; line-height: 1; background: linear-gradient(180deg, #fff, var(--menta)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.numero strong small { font-size: 0.42em; letter-spacing: -0.02em; margin-left: 4px; }
+.numero span { display: block; margin-top: 10px; color: var(--suave); font-size: 14.5px; }
+@media (max-width: 820px) { .numeros .miolo { grid-template-columns: repeat(2, 1fr); gap: 30px 16px; } }
+
+/* Cartões com luz que segue o ponteiro */
+.cartao {
+  position: relative; overflow: hidden; border-radius: 26px; padding: 30px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+  border: 1px solid var(--linha);
+  transition: transform 0.45s var(--mola), border-color 0.35s, box-shadow 0.45s, opacity 0.4s, filter 0.4s;
+}
+.cartao::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(111, 245, 180, 0.16), transparent 55%); }
+.cartao:hover { transform: translateY(-5px); border-color: rgba(111, 245, 180, 0.34); box-shadow: 0 30px 60px -34px rgba(34, 197, 122, 0.55); }
+.cartao:hover::before { opacity: 1; }
+.cartao > * { position: relative; }
+.cartao p { color: var(--suave); margin-top: 10px; font-size: 15.5px; }
+.icone { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 20px; color: var(--menta); background: linear-gradient(140deg, rgba(111, 245, 180, 0.22), rgba(56, 214, 196, 0.06)); box-shadow: inset 0 0 0 1px rgba(111, 245, 180, 0.25), 0 10px 26px -12px rgba(34, 197, 122, 0.7); transition: transform 0.5s var(--mola); }
+.icone svg { width: 24px; height: 24px; }
+.cartao:hover .icone { transform: scale(1.1) rotate(-6deg); }
+
+/* Recursos: grade em mosaico */
+.mosaico { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.c7 { grid-column: span 7; } .c5 { grid-column: span 5; } .c4 { grid-column: span 4; } .c12 { grid-column: span 12; }
+@media (max-width: 920px) { .c7, .c5, .c4 { grid-column: span 12; } }
+.uso { margin-top: 26px; display: grid; gap: 12px; font-size: 13px; color: var(--suave); }
+.uso div { display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; align-items: center; }
+.uso u { display: block; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; text-decoration: none; }
+.uso u b { display: block; height: 100%; border-radius: 999px; width: var(--tam); transform-origin: 0 50%; }
+.uso .na-nuvem b { background: linear-gradient(90deg, #3f78d8, #86b6ff); }
+.uso .no-disco b { background: linear-gradient(90deg, var(--verde), var(--menta)); box-shadow: 0 0 14px var(--menta); min-width: 10px; }
+.js .visto .uso u b { animation: encher 1.4s var(--mola) 0.35s backwards; }
+@keyframes encher { from { transform: scaleX(0); } }
+.uso em { font-style: normal; color: var(--apagado); font-size: 12.5px; }
+.selos-exemplo { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; font-size: 13.5px; color: var(--suave); }
+.selos-exemplo span { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px 7px 8px; border-radius: 999px; background: var(--vidro); border: 1px solid var(--linha); }
+.selos-exemplo i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; }
+.selos-exemplo i svg { width: 13px; height: 13px; }
+.selos-exemplo .s-nuvem { background: #16231d; color: #86b6ff; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.selos-exemplo .s-aqui { background: var(--verde); color: #04130c; }
+.direto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 36px; align-items: center; }
+.caminho { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; }
+.ponta { padding: 14px 18px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--linha-forte); display: flex; align-items: center; gap: 10px; font-weight: 620; font-size: 14.5px; white-space: nowrap; }
+.ponta svg, .ponta img { width: 22px; height: 22px; color: var(--menta); }
+.fios { display: grid; gap: 12px; }
+.fios i { height: 2px; border-radius: 2px; background-image: linear-gradient(90deg, var(--menta) 0 40%, transparent 40%); background-size: 22px 2px; opacity: 0.85; animation: fluir 0.9s linear infinite; }
+.fios i:last-child { animation-direction: reverse; background-image: linear-gradient(90deg, var(--ciano) 0 40%, transparent 40%); }
+@keyframes fluir { to { background-position: 22px 0; } }
+.fios small { text-align: center; color: var(--apagado); font-size: 12.5px; }
+@media (max-width: 920px) { .direto { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .caminho { grid-template-columns: 1fr; justify-items: center; } .fios { width: 60%; } }
+
+/* Baixar */
+#baixar { background: radial-gradient(ellipse 58% 44% at 50% 42%, rgba(11, 132, 87, 0.2), transparent 72%); }
+.linux { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 30px 48px; align-items: center; margin-bottom: 44px; }
+.linux .abre { margin-bottom: 0; }
+.so-linux { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 20px; color: var(--suave); font-size: 15.5px; }
+.so-linux b { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; color: #04130c; font-weight: 720; font-size: 14px; background: linear-gradient(135deg, var(--lima), var(--menta)); box-shadow: 0 10px 28px -12px rgba(111, 245, 180, 0.9); }
+.so-linux b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #04130c; }
+@media (max-width: 900px) { .linux { grid-template-columns: 1fr; } .linux .tux-palco { width: min(330px, 78%); } }
+
+/* O pinguim: camadas em profundidades diferentes, que balançam e seguem o ponteiro */
+.tux-palco { width: min(430px, 100%); margin-inline: auto; perspective: 900px; }
+.tux { position: relative; aspect-ratio: 400 / 360; transform-style: preserve-3d; animation: balanco 7s ease-in-out infinite alternate; transition: transform 0.2s ease-out; }
+.tux.mao { animation: none; }
+@keyframes balanco { from { transform: rotateY(-18deg) rotateX(5deg); } to { transform: rotateY(18deg) rotateX(-3deg); } }
+.tux > * { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tux .c0 { transform: translateZ(-60px); }
+.tux .c1 { transform: translateZ(0); }
+.tux .c2 { transform: translateZ(34px); }
+.tux .c3 { transform: translateZ(84px); }
+.tux .c4 { transform: translateZ(130px); }
+.t-sombra { filter: blur(7px); }
+.t-respira { transform-origin: 200px 332px; animation: respirar-t 2.8s ease-in-out infinite alternate; }
+@keyframes respirar-t { to { transform: scale(1.012, 1.022); } }
+.t-luz { mix-blend-mode: screen; animation: piscar-luz 2.3s steps(6) infinite; }
+@keyframes piscar-luz { 0%, 100% { opacity: 0.85; } 35% { opacity: 0.55; } 60% { opacity: 1; } 80% { opacity: 0.7; } }
+.t-asa { animation: digitar 0.3s ease-in-out infinite alternate; }
+.t-esq { transform-origin: 104px 166px; }
+.t-dir { transform-origin: 296px 166px; animation-name: digitar-dir; animation-delay: -0.15s; }
+@keyframes digitar { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+@keyframes digitar-dir { from { transform: rotate(3deg); } to { transform: rotate(-4deg); } }
+.t-cabeca { transform-origin: 200px 188px; animation: acenar 3.4s ease-in-out infinite alternate; }
+@keyframes acenar { from { transform: rotate(-3deg) translateY(0); } to { transform: rotate(3deg) translateY(3px); } }
+.t-olhos { transform-origin: 200px 106px; animation: piscar 4.6s infinite; }
+@keyframes piscar { 0%, 91%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+.t-pupilas { animation: ler 2.6s ease-in-out infinite alternate; }
+@keyframes ler { from { transform: translateX(-3.5px); } to { transform: translateX(3.5px); } }
+.t-brilho { filter: blur(7px); animation: piscar-luz 2.3s steps(6) infinite; }
+.t-logo { animation: pulso-logo 2.4s ease-in-out infinite alternate; }
+@keyframes pulso-logo { from { filter: drop-shadow(0 0 2px rgba(111, 245, 180, 0.4)); } to { filter: drop-shadow(0 0 12px rgba(111, 245, 180, 0.95)); } }
+.bolha { position: absolute; left: var(--x); top: 56%; padding: 5px 11px; border-radius: 999px; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--menta); background: rgba(8, 20, 14, 0.86); border: 1px solid rgba(111, 245, 180, 0.4); box-shadow: 0 0 18px rgba(111, 245, 180, 0.3); white-space: nowrap; opacity: 0; animation: subir-bolha 5.2s ease-out infinite; animation-delay: var(--t); }
+@keyframes subir-bolha { 0% { opacity: 0; transform: translateY(24px) scale(0.6); } 14% { opacity: 1; transform: translateY(0) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-150px) scale(1); } }
+
+.escolha { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 34px; }
+.escolha button { font: inherit; font-size: 14.5px; font-weight: 600; padding: 9px 17px; border-radius: 999px; cursor: pointer; color: var(--suave); background: var(--vidro); border: 1px solid var(--linha-forte); transition: color 0.25s, background 0.25s, border-color 0.25s, transform 0.25s var(--mola); }
+.escolha button:hover { color: var(--tinta); border-color: rgba(111, 245, 180, 0.45); transform: translateY(-2px); }
+.escolha button[aria-pressed="true"] { color: #04130c; background: linear-gradient(135deg, var(--menta), var(--verde)); border-color: transparent; box-shadow: 0 10px 28px -12px rgba(34, 197, 122, 0.9); }
+.pacotes { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.pacote { --lado: 26px; padding: 22px var(--lado); display: grid; grid-template-columns: 250px minmax(0, 1fr) minmax(340px, 420px); gap: 16px 30px; align-items: start; }
+.pacote .detalhes, .pacote .acao { display: grid; gap: 12px; min-width: 0; }
+.pacote > header { grid-column: 1; grid-row: 1; }
+.pacote > .detalhes { grid-column: 2; grid-row: 1; }
+.pacote > .acao { grid-column: 3; grid-row: 1; }
+/* O aviso é uma faixa de ponta a ponta no pé do cartão, depois de tudo. */
+.pacote > .aviso { grid-column: 1 / -1; grid-row: 2; margin: 6px calc(-1 * var(--lado)) -22px; padding: 13px var(--lado) 15px; border: 0; border-top: 1px solid rgba(245, 181, 68, 0.25); border-radius: 0; min-width: 0; overflow-wrap: anywhere; }
+.pacotes.filtrando .pacote:not(.destaque) { opacity: 0.32; filter: saturate(0.4); transform: scale(0.98); }
+.pacote.destaque { border-color: rgba(111, 245, 180, 0.7); box-shadow: 0 0 0 1px rgba(111, 245, 180, 0.35), 0 34px 70px -30px rgba(34, 197, 122, 0.75); transform: translateY(-5px); }
+.pacote header { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px 13px; align-items: start; }
+.sigla { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-weight: 780; font-size: 16px; color: #fff; flex: none; letter-spacing: -0.02em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 24px -10px var(--cor); background: linear-gradient(150deg, color-mix(in srgb, var(--cor) 80%, #fff), var(--cor)); transition: transform 0.5s var(--mola); }
+.pacote:hover .sigla { transform: scale(1.08) rotate(-5deg); }
+.pacote header div:not(.sigla) { min-width: 0; }
+.pacote header small { color: var(--apagado); font-size: 13.5px; display: block; }
+.etiqueta { grid-column: 2; justify-self: start; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: rgba(111, 245, 180, 0.1); border: 1px solid rgba(111, 245, 180, 0.25); color: var(--menta); white-space: nowrap; }
+.pacote ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14.5px; color: var(--suave); }
+.pacote li { display: grid; grid-template-columns: 18px 1fr; gap: 9px; align-items: start; }
+.pacote li svg { width: 16px; height: 16px; margin-top: 3px; color: var(--menta); }
+.pacote li.atencao svg { color: var(--aviso); }
+.comando { display: flex; align-items: stretch; border: 1px solid var(--linha); border-radius: 13px; background: rgba(0, 0, 0, 0.42); overflow: hidden; }
+.comando code { font-family: var(--mono); font-size: 12.5px; padding: 12px 12px 12px 14px; overflow-wrap: anywhere; flex: 1; color: #d6ecdf; }
+.comando code::before { content: "$ "; color: var(--menta); user-select: none; }
+.comando button { border: 0; border-left: 1px solid var(--linha); background: transparent; color: var(--suave); font: inherit; font-size: 13px; font-weight: 620; padding: 0 14px; cursor: pointer; min-width: 78px; transition: background 0.25s, color 0.25s; }
+.comando button:hover { background: rgba(111, 245, 180, 0.1); color: var(--menta); }
+.comando button.copiado { background: rgba(111, 245, 180, 0.16); color: var(--menta); }
+.pacote .pe { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; }
+.pacote .pe small { color: var(--apagado); font-size: 13px; }
+.pacote .pe .botao svg { transition: transform 0.4s var(--mola); }
+.pacote .pe .botao:hover svg { transform: translateY(3px); }
+.aviso { font-size: 13.5px; padding: 12px 14px; border-radius: 13px; background: rgba(245, 181, 68, 0.09); border: 1px solid rgba(245, 181, 68, 0.25); color: var(--suave); }
+.aviso b { color: var(--aviso); }
+@media (max-width: 1100px) {
+  .pacote { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); }
+  .pacote > .detalhes { grid-column: 1; grid-row: 2; }
+  .pacote > .acao { grid-column: 2; grid-row: 1 / span 2; }
+  .pacote > .aviso { grid-row: 3; }
+}
+@media (max-width: 760px) {
+  .pacote { grid-template-columns: minmax(0, 1fr); --lado: 22px; }
+  .pacote > header, .pacote > .detalhes, .pacote > .acao, .pacote > .aviso { grid-column: 1; grid-row: auto; }
+  .pacote header { grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .etiqueta { grid-column: auto; align-self: start; }
+}
+.rodape-baixar { margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; color: var(--suave); font-size: 14.5px; }
+.rodape-baixar p { padding: 16px 18px; border-radius: 16px; border: 1px dashed var(--linha-forte); }
+.rodape-baixar b { color: var(--tinta); }
+code.t { font-family: var(--mono); font-size: 0.88em; background: rgba(255, 255, 255, 0.08); padding: 2px 6px; border-radius: 6px; color: #d6ecdf; white-space: nowrap; }
+.aviso code.t { white-space: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* Primeiros passos */
+.passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; }
+.passo b.n { display: block; font-size: 64px; font-weight: 780; letter-spacing: -0.06em; line-height: 1; margin-bottom: 18px; color: transparent; -webkit-text-stroke: 1.5px rgba(111, 245, 180, 0.55); transition: color 0.4s, -webkit-text-stroke-color 0.4s; }
+.passo:hover b.n { color: var(--menta); -webkit-text-stroke-color: var(--menta); text-shadow: 0 0 34px rgba(111, 245, 180, 0.5); }
+.passo::after { content: ""; position: absolute; left: 30px; right: 30px; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--menta), transparent); transform: scaleX(0); transform-origin: 0 50%; }
+.js .passo.visto::after { animation: tracar 1.2s var(--mola) forwards; animation-delay: calc(var(--atraso, 0s) + 0.3s); }
+html:not(.js) .passo::after { transform: none; }
+@keyframes tracar { to { transform: scaleX(1); } }
+@media (max-width: 860px) { .passos { grid-template-columns: 1fr; } }
+
+/* Chamada final */
+.final { padding: 30px 0 120px; }
+.painel { position: relative; overflow: hidden; border-radius: 34px; padding: clamp(44px, 7vw, 84px) 28px; text-align: center; border: 1px solid rgba(111, 245, 180, 0.22); background: linear-gradient(160deg, #0c2a1d, #06120d 60%); }
+.painel .aurora i { opacity: 0.5; filter: blur(70px); }
+.painel .aurora i:nth-child(1) { width: 380px; height: 380px; left: -90px; top: -150px; }
+.painel .aurora i:nth-child(2) { width: 340px; height: 340px; right: -80px; top: auto; bottom: -170px; }
+.painel > :not(.aurora) { position: relative; }
+.painel img { width: 92px; height: 92px; margin: 0 auto 26px; filter: drop-shadow(0 22px 34px rgba(34, 197, 122, 0.55)); animation: flutuar 5s ease-in-out infinite alternate; }
+@keyframes flutuar { from { transform: translateY(-7px) rotate(-3deg); } to { transform: translateY(7px) rotate(3deg); } }
+.painel p { color: var(--suave); font-size: 18px; max-width: 520px; margin: 16px auto 32px; }
+
+footer { padding: 34px 0 46px; color: var(--apagado); font-size: 14px; border-top: 1px solid var(--linha); }
+footer .miolo { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; }
+footer .marca { font-size: 15px; }
+footer .marca img { width: 24px; height: 24px; }
+footer span:last-child { margin-left: auto; }
+footer a:not(.marca) { color: var(--suave); text-decoration: none; }
+footer a:not(.marca):hover { color: var(--tinta); }
+@media (max-width: 680px) { footer span:last-child { margin-left: 0; } section { padding: 84px 0; } .abertura { padding-top: 132px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js [data-surgir]:not(.visto) { opacity: 1; }
+  .js .palco { --p: 1; }
+  .passo::after { transform: none; }
+}
+@media print { .js [data-surgir]:not(.visto) { opacity: 1; } .topo, .progresso { display: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="t-corpo" cx="0.34" cy="0.24" r="0.85"><stop offset="0" stop-color="#55616f"/><stop offset="0.42" stop-color="#1c2129"/><stop offset="1" stop-color="#05070a"/></radialGradient>
+    <linearGradient id="t-asa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#465160"/><stop offset="1" stop-color="#0b0e12"/></linearGradient>
+    <radialGradient id="t-barriga" cx="0.4" cy="0.26" r="0.85"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#e6efea"/><stop offset="1" stop-color="#a9bbb2"/></radialGradient>
+    <linearGradient id="t-bico" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="0.6" stop-color="#f8ab0c"/><stop offset="1" stop-color="#dd7f05"/></linearGradient>
+    <radialGradient id="t-pe" cx="0.4" cy="0.25" r="0.9"><stop offset="0" stop-color="#ffd966"/><stop offset="1" stop-color="#e0810a"/></radialGradient>
+    <linearGradient id="t-tampa" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#3a4a43"/><stop offset="1" stop-color="#121a16"/></linearGradient>
+    <linearGradient id="t-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6d65"/><stop offset="1" stop-color="#232e29"/></linearGradient>
+    <linearGradient id="t-menta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8ffdb"/><stop offset="1" stop-color="#22c57a"/></linearGradient>
+    <radialGradient id="t-luz"><stop offset="0" stop-color="#6ff5b4" stop-opacity="0.75"/><stop offset="1" stop-color="#6ff5b4" stop-opacity="0"/></radialGradient>
+    <radialGradient id="t-aura"><stop offset="0" stop-color="#22c57a" stop-opacity="0.34"/><stop offset="0.7" stop-color="#22c57a" stop-opacity="0.05"/><stop offset="1" stop-color="#22c57a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <symbol id="i-nuvem" viewBox="0 0 24 24"><path fill="currentColor" d="M7 19a5 5 0 0 1-.7-9.95 6.5 6.5 0 0 1 12.5 1.5A4.25 4.25 0 0 1 18 19z"/></symbol>
+  <symbol id="i-certo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-baixar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-fixo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 4h6l-1 6 3.5 3.5h-11L10 10zM12 13.5V20"/></symbol>
+  <symbol id="i-espelho" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9h13m0 0-3.5-3.5M20 15H7m0 0 3.5 3.5"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M12 3.5 5 6v5.5c0 4.2 2.9 7.3 7 9 4.1-1.7 7-4.800 7-9V6zm-3 8.700 2.200 2.200 4-4.400"/></symbol>
+  <symbol id="i-direto" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 11V8a4 4 0 0 1 8 0v3M6.500 11h11a1 1 0 0 1 1 1v6.500a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V12a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-atencao" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4.500 3.500 19h17zM12 10.500v4M12 17h.01"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0-5.500-5.500M19 12l-5.500 5.500"/></symbol>
+  <symbol id="i-tela" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4.500 5h15a1 1 0 0 1 1 1v9.500a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 20h6M12 16.500V20"/></symbol>
+</svg>
+
+<div class="progresso" aria-hidden="true"></div>
+
+<div class="topo">
+  <div class="miolo">
+    <a class="marca" href="#"><img src="logo.svg" alt="">SyncDrive</a>
+    <nav aria-label="Seções">
+      <a href="#recursos">Recursos</a>
+      <a href="#passos">Primeiros passos</a>
+      <a class="botao cheio pequeno" href="#baixar">Disponibilidade</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+<section class="abertura">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="malha" aria-hidden="true"></div>
+  <div class="miolo">
+    <a class="novidade entra" style="--i:0" href="#baixar"><b>Exclusivo para Linux</b>Versão 1.2.0-beta.6</a>
+    <h1 class="entra" style="--i:1">Sua nuvem como <em class="degrade">uma pasta</em> do computador</h1>
+    <p class="resumo entra" style="--i:2">O SyncDrive mostra a sua nuvem no gerenciador de arquivos. Tudo aparece sem ocupar espaço: cada arquivo só é baixado quando você abre.</p>
+    <div class="acoes entra" style="--i:3">
+      <a class="botao cheio" href="#baixar"><svg aria-hidden="true"><use href="#i-baixar"/></svg>Ver a disponibilidade</a>
+      <a class="botao vazado" href="#recursos">Ver o que ele faz<svg aria-hidden="true"><use href="#i-seta"/></svg></a>
+    </div>
+    <p class="nuvens entra" style="--i:4">Feito só para Linux. Funciona com <b>Google Drive</b>, <b>OneDrive</b>, <b>Nextcloud</b> e <b>iCloud</b>.</p>
+  </div>
+
+  <div class="palco entra" style="--i:5">
+    <div class="janela" id="demo" role="img" aria-label="Demonstração: no gerenciador de arquivos, a pasta da nuvem mostra cada arquivo com um selo. Ao abrir um arquivo, só ele é baixado; com o botão direito dá para manter sempre neste computador; fechado, o arquivo volta para a nuvem.">
+      <div class="barra"><span style="margin:0"><i></i><i></i><i></i></span>Nuvem / <b>Documentos</b></div>
+      <div class="corpo">
+        <div class="lateral">
+          <div><svg><use href="#i-pasta"/></svg>Início</div>
+          <div><svg><use href="#i-pasta"/></svg>Documentos</div>
+          <div><svg><use href="#i-pasta"/></svg>Imagens</div>
+          <div><svg><use href="#i-pasta"/></svg>Downloads</div>
+          <div class="aqui"><svg><use href="#i-nuvem"/></svg>Nuvem</div>
+        </div>
+        <div class="itens">
+          <div class="item"><div class="folha pasta"></div><span class="selo" data-estado="nuvem"><svg class="e-nuvem"><use href="#i-nuvem"/></svg><i></i><svg class="e-certo"><use href="#i-certo"/></svg><svg class="e-fixo"><use href="#i-fixo"/></svg></span><small>Projetos</small></div>
+          <div class="item"><div class="folha" data-tipo="PDF" style="--cor:#d9534f"></div><span class="selo" data-estado="aqui"><svg class="e-nuvem"><use href="#i-nuvem"/></svg><i></i><svg class="e-certo"><use href="#i-certo"/></svg><svg class="e-fixo"><use href="#i-fixo"/></svg></span><small>Contrato.pdf</small></div>
+          <div class="item" data-arquivo="viagem"><div class="folha" data-tipo="MP4" style="--cor:#8b5cf6"></div><span class="selo" data-estado="nuvem"><svg class="e-nuvem"><use href="#i-nuvem"/></svg><i></i><svg class="e-certo"><use href="#i-certo"/></svg><svg class="e-fixo"><use href="#i-fixo"/></svg></span><small>Viagem.mp4</small></div>
+          <div class="item" data-arquivo="planilha"><div class="folha" data-tipo="XLSX" style="--cor:#1f9d55"></div><span class="selo" data-estado="nuvem"><svg class="e-nuvem"><use href="#i-nuvem"/></svg><i></i><svg class="e-certo"><use href="#i-certo"/></svg><svg class="e-fixo"><use href="#i-fixo"/></svg></span><small>Planilha.xlsx</small></div>
+          <div class="item"><div class="folha" data-tipo="TXT" style="--cor:#64748b"></div><span class="selo" data-estado="aqui"><svg class="e-nuvem"><use href="#i-nuvem"/></svg><i></i><svg class="e-certo"><use href="#i-certo"/></svg><svg class="e-fixo"><use href="#i-fixo"/></svg></span><small>Notas.txt</small></div>
+          <div class="item"><div class="folha" data-tipo="ZIP" style="--cor:#d98200"></div><span class="selo" data-estado="nuvem"><svg class="e-nuvem"><use href="#i-nuvem"/></svg><i></i><svg class="e-certo"><use href="#i-certo"/></svg><svg class="e-fixo"><use href="#i-fixo"/></svg></span><small>Fotos.zip</small></div>
+          <div class="item"><div class="folha" data-tipo="ODP" style="--cor:#e2632e"></div><span class="selo" data-estado="nuvem"><svg class="e-nuvem"><use href="#i-nuvem"/></svg><i></i><svg class="e-certo"><use href="#i-certo"/></svg><svg class="e-fixo"><use href="#i-fixo"/></svg></span><small>Palestra.odp</small></div>
+          <div class="item"><div class="folha pasta"></div><span class="selo" data-estado="nuvem"><svg class="e-nuvem"><use href="#i-nuvem"/></svg><i></i><svg class="e-certo"><use href="#i-certo"/></svg><svg class="e-fixo"><use href="#i-fixo"/></svg></span><small>Músicas</small></div>
+          <div class="menu">
+            <div>Abrir</div>
+            <div>Copiar</div>
+            <hr>
+            <div class="forte">Manter sempre neste computador</div>
+            <div>Liberar espaço</div>
+          </div>
+        </div>
+      </div>
+      <div class="estado" aria-hidden="true"><i></i><span id="demo-texto">Nuvem conectada · tudo em dia</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="faixa" aria-hidden="true">
+  <div class="trilho">
+    <ul>
+      <li><svg><use href="#i-nuvem"/></svg>Google Drive</li><li><svg><use href="#i-nuvem"/></svg>OneDrive</li><li><svg><use href="#i-nuvem"/></svg>Nextcloud</li><li><svg><use href="#i-nuvem"/></svg>iCloud</li>
+      <li><svg><use href="#i-certo"/></svg>Sob demanda</li><li><svg><use href="#i-espelho"/></svg>Espelho completo</li><li><svg><use href="#i-fixo"/></svg>Manter sempre neste computador</li><li><svg><use href="#i-escudo"/></svg>Sem telemetria</li><li><svg><use href="#i-direto"/></svg>Sem servidor no meio</li><li><svg><use href="#i-tela"/></svg>Fica na bandeja</li><li><svg><use href="#i-certo"/></svg>Exclusivo para Linux</li>
+    </ul>
+    <ul>
+      <li><svg><use href="#i-nuvem"/></svg>Google Drive</li><li><svg><use href="#i-nuvem"/></svg>OneDrive</li><li><svg><use href="#i-nuvem"/></svg>Nextcloud</li><li><svg><use href="#i-nuvem"/></svg>iCloud</li>
+      <li><svg><use href="#i-certo"/></svg>Sob demanda</li><li><svg><use href="#i-espelho"/></svg>Espelho completo</li><li><svg><use href="#i-fixo"/></svg>Manter sempre neste computador</li><li><svg><use href="#i-escudo"/></svg>Sem telemetria</li><li><svg><use href="#i-direto"/></svg>Sem servidor no meio</li><li><svg><use href="#i-tela"/></svg>Fica na bandeja</li><li><svg><use href="#i-certo"/></svg>Exclusivo para Linux</li>
+    </ul>
+  </div>
+</div>
+
+<section class="numeros" aria-label="Em números">
+  <div class="miolo" data-escada>
+    <div class="numero" data-surgir><strong>4</strong><span>nuvens: Google Drive, OneDrive, Nextcloud e iCloud</span></div>
+    <div class="numero" data-surgir><strong>1<small>min</small></strong><span>e o arquivo fechado volta para a nuvem</span></div>
+    <div class="numero" data-surgir><strong>2</strong><span>modos por conta: sob demanda ou espelho completo</span></div>
+    <div class="numero" data-surgir><strong>0</strong><span>servidores no meio do caminho</span></div>
+  </div>
+</section>
+
+<section id="recursos">
+  <div class="miolo">
+    <div class="abre" data-surgir>
+      <p class="sobretitulo">Recursos</p>
+      <h2>A nuvem inteira à mão, <em class="degrade">sem lotar o disco</em></h2>
+      <p>Você escolhe, conta por conta, como a nuvem aparece no computador.</p>
+    </div>
+    <div class="mosaico" data-escada>
+      <div class="cartao c7" data-surgir>
+        <div class="icone"><svg aria-hidden="true"><use href="#i-nuvem"/></svg></div>
+        <h3>Nuvem como pasta, sob demanda</h3>
+        <p>Todos os arquivos aparecem numa pasta comum. Nada é baixado antes da hora: só o que você abre, e o arquivo fechado volta para a nuvem em um minuto.</p>
+        <div class="uso" aria-hidden="true">
+          <div class="na-nuvem"><span>Na nuvem</span><u><b style="--tam:100%"></b></u><span>200 GB</span></div>
+          <div class="no-disco"><span>No disco</span><u><b style="--tam:1.5%"></b></u><span>1,2 GB</span></div>
+          <em>Exemplo: uma conta de 200 GB em que só alguns arquivos estão abertos.</em>
+        </div>
+      </div>
+      <div class="cartao c5" data-surgir>
+        <div class="icone"><svg aria-hidden="true"><use href="#i-certo"/></svg></div>
+        <h3>Selos nos arquivos</h3>
+        <p>No gerenciador de arquivos, uma nuvem marca o que está só na nuvem e um ✓ marca o que já está neste computador.</p>
+        <div class="selos-exemplo" aria-hidden="true">
+          <span><i class="s-nuvem"><svg><use href="#i-nuvem"/></svg></i>Só na nuvem</span>
+          <span><i class="s-aqui"><svg><use href="#i-certo"/></svg></i>Neste computador</span>
+        </div>
+      </div>
+      <div class="cartao c4" data-surgir><div class="icone"><svg aria-hidden="true"><use href="#i-fixo"/></svg></div><h3>Manter sempre neste computador</h3><p>Com o botão direito você escolhe o que fica disponível sem internet. “Liberar espaço” devolve o arquivo para a nuvem.</p></div>
+      <div class="cartao c4" data-surgir><div class="icone"><svg aria-hidden="true"><use href="#i-espelho"/></svg></div><h3>Espelho completo, se preferir</h3><p>Uma cópia de tudo neste computador, mantida igual à nuvem nos dois sentidos. Funciona sem internet e ocupa o tamanho da conta.</p></div>
+      <div class="cartao c4" data-surgir><div class="icone"><svg aria-hidden="true"><use href="#i-escudo"/></svg></div><h3>Feito para não perder arquivo</h3><p>A sincronização trava quando um lado aparece vazio, exclusões em massa pedem confirmação e os conflitos são mostrados lado a lado.</p></div>
+      <div class="cartao c12" data-surgir>
+        <div class="direto">
+          <div>
+            <div class="icone"><svg aria-hidden="true"><use href="#i-direto"/></svg></div>
+            <h3>Direto com a sua nuvem</h3>
+            <p>Os arquivos vão do seu computador para a sua conta e de volta, sem servidor no meio. O app fica na bandeja e abre junto com o sistema.</p>
+          </div>
+          <div class="caminho" aria-hidden="true">
+            <div class="ponta"><svg><use href="#i-tela"/></svg>Seu computador</div>
+            <div class="fios"><i></i><small>sem servidor no meio</small><i></i></div>
+            <div class="ponta"><svg><use href="#i-nuvem"/></svg>Sua nuvem</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="baixar">
+  <div class="miolo">
+    <div class="linux" data-surgir>
+      <div class="abre">
+        <p class="sobretitulo">Disponibilidade · versão 1.2.0-beta.6</p>
+        <h2>Em testes, <em class="degrade">ainda sem download público</em></h2>
+        <p class="so-linux"><b>Exclusivo para Linux</b><span>Não existe versão para Windows nem para macOS.</span></p>
+        <p>Feito para Ubuntu, Zorin OS, Debian, Deepin e Fedora, com AppImage para os demais. Nesta fase de testes os pacotes ainda não são oferecidos para download público; quando forem, aparecem aqui.</p>
+      </div>
+
+      <div class="tux-palco" role="img" aria-label="Ilustração: o pinguim do Linux digitando num notebook que tem a logo do SyncDrive na tampa.">
+        <div class="tux">
+          <svg class="c0" viewBox="0 0 400 360" aria-hidden="true">
+            <circle cx="200" cy="180" r="172" fill="url(#t-aura)"/>
+            <ellipse class="t-sombra" cx="200" cy="345" rx="158" ry="13" fill="#000" opacity="0.6"/>
+          </svg>
+          <svg class="c1" viewBox="0 0 400 360" aria-hidden="true">
+            <ellipse cx="118" cy="334" rx="38" ry="13" fill="url(#t-pe)"/>
+            <ellipse cx="282" cy="334" rx="38" ry="13" fill="url(#t-pe)"/>
+            <g class="t-respira">
+              <ellipse cx="200" cy="224" rx="98" ry="108" fill="url(#t-corpo)"/>
+              <ellipse cx="200" cy="244" rx="68" ry="84" fill="url(#t-barriga)"/>
+              <ellipse class="t-luz" cx="200" cy="266" rx="94" ry="54" fill="url(#t-luz)"/>
+            </g>
+            <g class="t-asa t-esq"><ellipse cx="126" cy="226" rx="23" ry="64" transform="rotate(-20 126 226)" fill="url(#t-asa)" stroke="rgba(255,255,255,0.1)"/></g>
+            <g class="t-asa t-dir"><ellipse cx="274" cy="226" rx="23" ry="64" transform="rotate(20 274 226)" fill="url(#t-asa)" stroke="rgba(255,255,255,0.1)"/></g>
+          </svg>
+          <svg class="c2" viewBox="0 0 400 360" aria-hidden="true">
+            <g class="t-cabeca">
+              <circle cx="200" cy="118" r="70" fill="url(#t-corpo)"/>
+              <ellipse cx="200" cy="158" rx="46" ry="30" fill="url(#t-barriga)"/>
+              <ellipse cx="172" cy="74" rx="26" ry="11" transform="rotate(-28 172 74)" fill="#fff" opacity="0.17"/>
+              <g class="t-olhos">
+                <ellipse cx="180" cy="104" rx="17" ry="23" fill="#fff"/>
+                <ellipse cx="220" cy="104" rx="17" ry="23" fill="#fff"/>
+                <g class="t-pupilas">
+                  <circle cx="185" cy="113" r="8.5" fill="#0a0c0f"/><circle cx="215" cy="113" r="8.5" fill="#0a0c0f"/>
+                  <circle cx="188" cy="109.5" r="2.8" fill="#fff"/><circle cx="218" cy="109.5" r="2.8" fill="#fff"/>
+                </g>
+              </g>
+              <path d="M176 144 Q200 170 224 144 Q200 154 176 144Z" fill="#d97f04"/>
+              <path d="M166 138 Q200 113 234 138 Q200 157 166 138Z" fill="url(#t-bico)"/>
+              <ellipse cx="190" cy="130" rx="11" ry="3.4" transform="rotate(-14 190 130)" fill="#fff" opacity="0.5"/>
+            </g>
+          </svg>
+          <svg class="c3" viewBox="0 0 400 360" aria-hidden="true">
+            <rect class="t-brilho" x="120" y="229" width="160" height="12" rx="6" fill="#6ff5b4"/>
+            <rect x="96" y="334" width="208" height="11" rx="5.5" fill="url(#t-base)"/>
+            <rect x="106" y="238" width="188" height="100" rx="13" fill="url(#t-tampa)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+            <rect x="124" y="240.5" width="152" height="1.6" rx="0.8" fill="#fff" opacity="0.3"/>
+            <g class="t-logo">
+              <g transform="translate(170 258.5) scale(2.5)">
+                <g fill="url(#t-menta)"><rect x="3.2" y="5.4" width="17.6" height="7" rx="3.5"/><circle cx="11" cy="6.3" r="4.7"/><circle cx="16.3" cy="7.5" r="3.5"/><rect x="2.6" y="14.3" width="18.8" height="7.5" rx="2.3"/></g>
+                <g fill="#15201b"><rect x="5.6" y="17.4" width="7.6" height="1.3" rx="0.65"/><circle cx="17.7" cy="18.05" r="1.2"/></g>
+              </g>
+            </g>
+          </svg>
+          <div class="c4" aria-hidden="true">
+            <span class="bolha" style="--x:-4%; --t:0s">.deb</span>
+            <span class="bolha" style="--x:80%; --t:1.3s">AppImage</span>
+            <span class="bolha" style="--x:4%; --t:2.6s">.rpm</span>
+            <span class="bolha" style="--x:90%; --t:3.9s">✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="passos">
+  <div class="miolo">
+    <div class="abre" data-surgir>
+      <p class="sobretitulo">Primeiros passos</p>
+      <h2>Da instalação à pasta em <em class="degrade">três passos</em></h2>
+    </div>
+    <div class="passos" data-escada>
+      <div class="cartao passo" data-surgir><b class="n" aria-hidden="true">01</b><h3>Instale e abra</h3><p>Instale o pacote do seu sistema. O SyncDrive aparece no menu de aplicativos e na bandeja.</p></div>
+      <div class="cartao passo" data-surgir><b class="n" aria-hidden="true">02</b><h3>Conecte a sua conta</h3><p>Escolha a nuvem e autorize o acesso. No Google Drive e no OneDrive isso é feito na página oficial, que abre no navegador.</p></div>
+      <div class="cartao passo" data-surgir><b class="n" aria-hidden="true">03</b><h3>Escolha como usar</h3><p><b>Sob demanda</b> mostra tudo sem ocupar espaço. <b>Espelho completo</b> guarda uma cópia aqui. Dá para mudar depois em Ajustes.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="miolo">
+    <div class="painel" data-surgir>
+      <div class="aurora" aria-hidden="true"><i></i><i></i></div>
+      <img src="logo.svg" alt="">
+      <h2>A sua nuvem, <em class="degrade">do jeito de uma pasta</em></h2>
+      <p>Exclusivo para Linux. Instale, conecte a conta e a nuvem aparece como pasta em poucos minutos.</p>
+      <a class="botao cheio" href="#baixar"><svg aria-hidden="true"><use href="#i-baixar"/></svg>Ver a disponibilidade</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="miolo">
+    <a class="marca" href="#"><img src="logo.svg" alt="">SyncDrive</a>
+    <span>Versão 1.2.0-beta.6 · exclusivo para Linux</span>
+    <a href="guia-oauth.html">Chave do Google</a>
+    <a href="privacidade.html">Privacidade</a>
+    <span>Feito a partir do BrisaSync, de código aberto (licença MIT).</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var raiz = document.documentElement;
+  raiz.classList.add("js");
+  var calmo = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Aparecer ao rolar. Dentro de um [data-escada], os filhos entram um após o outro.
+  var alvos = document.querySelectorAll("[data-surgir]");
+  document.querySelectorAll("[data-escada]").forEach(function (grupo) {
+    Array.prototype.forEach.call(grupo.children, function (filho, i) {
+      filho.style.setProperty("--atraso", (i % 3) * 0.11 + "s");
+    });
+  });
+  if ("IntersectionObserver" in window && !calmo) {
+    var olho = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("visto"); olho.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    alvos.forEach(function (a) { olho.observe(a); });
+  } else {
+    alvos.forEach(function (a) { a.classList.add("visto"); });
+  }
+
+  // Rolagem: barrinha de progresso, barra do topo e a janela que se levanta.
+  var topo = document.querySelector(".topo");
+  var palco = document.querySelector(".palco");
+  var marcado = false;
+  function aoRolar() {
+    marcado = false;
+    var y = window.scrollY || 0;
+    var total = raiz.scrollHeight - window.innerHeight;
+    raiz.style.setProperty("--rolado", total > 0 ? Math.min(1, y / total) : 0);
+    topo.classList.toggle("rolou", y > 24);
+    if (!calmo) palco.style.setProperty("--p", Math.min(1, y / 420).toFixed(3));
+  }
+  window.addEventListener("scroll", function () {
+    if (!marcado) { marcado = true; requestAnimationFrame(aoRolar); }
+  }, { passive: true });
+  aoRolar();
+
+  // Luz que segue o ponteiro dentro dos cartões.
+  document.querySelectorAll(".cartao").forEach(function (cartao) {
+    cartao.addEventListener("pointermove", function (e) {
+      var r = cartao.getBoundingClientRect();
+      cartao.style.setProperty("--mx", e.clientX - r.left + "px");
+      cartao.style.setProperty("--my", e.clientY - r.top + "px");
+    });
+  });
+
+  // O pinguim vira para onde o ponteiro está.
+  var tux = document.querySelector(".tux");
+  var area = document.querySelector(".linux");
+  if (tux && area && !calmo) {
+    area.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;
+      var r = tux.getBoundingClientRect();
+      var x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.9)));
+      var y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 0.9)));
+      tux.classList.add("mao");
+      tux.style.transform = "rotateY(" + (x * 24).toFixed(1) + "deg) rotateX(" + (-y * 14).toFixed(1) + "deg)";
+    });
+    area.addEventListener("pointerleave", function () { tux.classList.remove("mao"); tux.style.transform = ""; });
+  }
+
+  // Escolha do sistema: acende o cartão que serve e apaga os outros.
+  var pacotes = document.querySelector(".pacotes");
+  var botoes = document.querySelectorAll(".escolha button");
+  botoes.forEach(function (botao) {
+    botao.addEventListener("click", function () {
+      var sistema = botao.dataset.sistema;
+      botoes.forEach(function (b) { b.setAttribute("aria-pressed", b === botao ? "true" : "false"); });
+      pacotes.classList.toggle("filtrando", !!sistema);
+      pacotes.querySelectorAll(".pacote").forEach(function (p) {
+        var serve = !!sistema && p.dataset.sistemas.split(" ").indexOf(sistema) >= 0;
+        p.classList.toggle("destaque", serve);
+        if (serve && p.scrollIntoView) p.scrollIntoView({ behavior: calmo ? "auto" : "smooth", block: "nearest" });
+      });
+    });
+  });
+
+  // Botões "Copiar" dos comandos.
+  document.querySelectorAll("[data-copiar]").forEach(function (botao) {
+    botao.addEventListener("click", function () {
+      var texto = botao.previousElementSibling.textContent;
+      var avisar = function (ok) {
+        botao.textContent = ok ? "Copiado ✓" : "Não copiou";
+        botao.classList.toggle("copiado", ok);
+        setTimeout(function () { botao.textContent = "Copiar"; botao.classList.remove("copiado"); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(function () { avisar(true); }, function () { avisar(false); });
+      } else {
+        avisar(false);
+      }
+    });
+  });
+
+  // Demonstração da abertura: abrir um arquivo, manter outro, e os dois voltarem para a nuvem.
+  var demo = document.getElementById("demo");
+  var fala = document.getElementById("demo-texto");
+  var menu = demo.querySelector(".menu");
+  var forte = menu.querySelector(".forte");
+  function selo(nome, estado) { demo.querySelector('[data-arquivo="' + nome + '"] .selo').dataset.estado = estado; }
+  function escolher(nome) {
+    demo.querySelectorAll(".item").forEach(function (i) { i.classList.toggle("escolhido", !!nome && i.dataset.arquivo === nome); });
+  }
+  function dizer(texto) {
+    fala.classList.add("trocando");
+    setTimeout(function () { fala.textContent = texto; fala.classList.remove("trocando"); }, 200);
+  }
+  var roteiro = [
+    [1600, function () { escolher("viagem"); selo("viagem", "baixando"); dizer("Abrindo Viagem.mp4: só este arquivo é baixado"); }],
+    [1900, function () { selo("viagem", "aqui"); dizer("Viagem.mp4 aberto, agora neste computador"); }],
+    [2300, function () { escolher("planilha"); menu.classList.add("aberto"); dizer("Botão direito em Planilha.xlsx"); }],
+    [1200, function () { forte.classList.add("apontado"); }],
+    [900, function () { menu.classList.remove("aberto"); forte.classList.remove("apontado"); selo("planilha", "baixando"); dizer("Planilha.xlsx: manter sempre neste computador"); }],
+    [1700, function () { selo("planilha", "fixo"); dizer("Planilha.xlsx fica disponível sem internet"); }],
+    [2500, function () { escolher(""); selo("viagem", "nuvem"); dizer("Viagem.mp4 fechado há 1 minuto: voltou para a nuvem"); }],
+    [2800, function () { selo("planilha", "nuvem"); dizer("Planilha.xlsx: espaço liberado, de volta à nuvem"); }],
+    [2200, function () { dizer("Nuvem conectada · tudo em dia"); }]
+  ];
+  if (calmo) {
+    selo("viagem", "aqui"); selo("planilha", "fixo");
+    fala.textContent = "Viagem.mp4 aberto · Planilha.xlsx mantida neste computador";
+  } else {
+    var passo = 0;
+    (function seguir() {
+      setTimeout(function () { roteiro[passo][1](); passo = (passo + 1) % roteiro.length; seguir(); }, roteiro[passo][0]);
+    })();
+  }
+})();
+</script>
+</body>
+</html>

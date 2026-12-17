@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Sua própria chave do Google — SyncDrive</title>
+<meta name="description" content="Passo a passo para criar a sua chave do Google e usá-la no SyncDrive. Opcional e gratuito.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<!-- Página do SyncDrive. Um arquivo só, sem nada de fora: abre direto do disco. -->
+<style>
+:root {
+  --fundo: #040907; --fundo-2: #07100c;
+  --tinta: #ecf7f1; --suave: #a9bcb2; --apagado: #73867c;
+  --menta: #6ff5b4; --verde: #22c57a; --ciano: #38d6c4;
+  --linha: rgba(255, 255, 255, 0.08); --linha-forte: rgba(255, 255, 255, 0.14);
+  --vidro: rgba(255, 255, 255, 0.04); --aviso: #f5b544;
+  --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--fundo); scroll-behavior: smooth; }
+body {
+  margin: 0; color: var(--tinta); overflow-x: hidden;
+  background: radial-gradient(900px 480px at 50% -160px, rgba(34, 197, 122, 0.16), transparent 70%), var(--fundo);
+  font-family: Inter, Cantarell, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+}
+a { color: var(--menta); }
+h1, h2 { margin: 0; letter-spacing: -0.025em; line-height: 1.15; }
+p { margin: 0; }
+code { font-family: var(--mono); font-size: 0.9em; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--linha); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
+::selection { background: rgba(111, 245, 180, 0.3); }
+:focus-visible { outline: 2px solid var(--menta); outline-offset: 3px; border-radius: 8px; }
+.miolo { width: min(860px, 100% - 40px); margin-inline: auto; }
+.topo { padding: 22px 0; }
+.topo .miolo { display: flex; align-items: center; gap: 20px; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 720; font-size: 17px; color: var(--tinta); text-decoration: none; letter-spacing: -0.02em; }
+.marca img { width: 30px; height: 30px; }
+.topo nav { margin-left: auto; display: flex; gap: 22px; flex-wrap: wrap; }
+.topo nav a { color: var(--suave); text-decoration: none; font-size: 14.5px; font-weight: 520; }
+.topo nav a:hover, .topo nav a[aria-current] { color: var(--tinta); }
+.cabeca { padding: 46px 0 34px; }
+.cabeca h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 760; }
+.cabeca p { margin-top: 16px; color: var(--suave); font-size: 18px; max-width: 62ch; }
+.cabeca .data { font-size: 14px; color: var(--apagado); }
+main { padding-bottom: 80px; }
+.nota { display: flex; gap: 14px; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--linha-forte); background: var(--vidro); color: var(--suave); margin: 18px 0; }
+.nota b, .nota strong { color: var(--tinta); }
+.nota::before { content: ""; flex: none; width: 4px; border-radius: 4px; background: var(--menta); }
+.nota.aviso::before { background: var(--aviso); }
+.passo { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; padding: 24px; margin: 18px 0; border-radius: 20px; border: 1px solid var(--linha); background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)); }
+.passo .numero { grid-row: span 2; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 760; color: #04130c; background: linear-gradient(135deg, var(--menta), var(--verde)); }
+.passo h2 { font-size: 20px; align-self: center; }
+.passo .corpo { color: var(--suave); }
+.passo ul { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.passo strong, .texto strong, dd strong { color: var(--tinta); }
+@media (max-width: 560px) { .passo { grid-template-columns: 1fr; } .passo .numero { grid-row: auto; } }
+.texto h2, .duvidas h2 { font-size: 23px; margin: 44px 0 14px; }
+.texto p, .texto ul, .texto ol { color: var(--suave); margin: 0 0 14px; }
+.texto ul, .texto ol { padding-left: 22px; display: grid; gap: 8px; }
+.tabela { overflow-x: auto; border: 1px solid var(--linha); border-radius: 16px; margin: 0 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 13px 16px; border-bottom: 1px solid var(--linha); color: var(--suave); }
+th { color: var(--tinta); font-weight: 650; background: rgba(255, 255, 255, 0.04); }
+tr:last-child td { border-bottom: 0; }
+@media (max-width: 640px) {
+  thead { display: none; }
+  tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+  tr:last-child { border-bottom: 0; }
+  td { display: block; border: 0; padding: 6px 16px; }
+  td::before { content: attr(data-rotulo); display: block; font-size: 12px; color: var(--apagado); text-transform: uppercase; letter-spacing: 0.06em; }
+}
+dl { margin: 0; display: grid; gap: 10px; }
+dt { font-weight: 650; }
+dd { margin: 0 0 12px; color: var(--suave); }
+footer { padding: 30px 0 44px; color: var(--apagado); font-size: 14px; border-top: 1px solid var(--linha); }
+footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
+footer a { color: var(--suave); text-decoration: none; }
+footer a:hover { color: var(--tinta); }
+footer span:last-child { margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="topo">
+  <div class="miolo">
+    <a class="marca" href="index.html"><img src="logo.svg" alt="">SyncDrive</a>
+    <nav aria-label="Páginas">
+      <a href="index.html#baixar">Disponibilidade</a>
+      <a href="guia-oauth.html" aria-current="page">Chave do Google</a>
+      <a href="privacidade.html">Privacidade</a>
+    </nav>
+  </div>
+</div>
+<main>
+<div class="miolo">
+  <div class="cabeca">
+    <h1>Como usar sua própria chave do Google</h1>
+    <p>Opcional. Sem ela, o SyncDrive entra no Google Drive com a chave compartilhada do rclone, que o Google limita: abrir pastas e arquivos fica lento. Com uma chave só sua, a cota de pedidos é toda sua.</p>
+  </div>
+  <div class="nota"><p><strong>Você vai precisar de</strong> uma conta Google e alguns minutos. É gratuito. No fim, você copia dois valores, o <code>client_id</code> e o <code>client_secret</code>, para o SyncDrive.</p></div>
+
+  <section class="passo">
+    <span class="numero" aria-hidden="true">1</span>
+    <h2>Criar um projeto no Google Cloud Console</h2>
+    <div class="corpo">
+      <p>Acesse <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> com sua conta Google.</p>
+      <ul>
+        <li>Clique no seletor de projetos no topo da página e depois em <strong>Novo projeto</strong> (<em>New Project</em>).</li>
+        <li>Dê um nome fácil de lembrar, como <code>SyncDrive Pessoal</code>, e clique em <strong>Criar</strong>.</li>
+        <li>Aguarde alguns segundos e selecione o projeto recém-criado no topo.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="passo">
+    <span class="numero" aria-hidden="true">2</span>
+    <h2>Ativar a Google Drive API</h2>
+    <div class="corpo">
+      <p>Com o projeto selecionado, habilite o acesso ao Google Drive:</p>
+      <ul>
+        <li>No menu lateral, abra <strong>APIs e serviços → Biblioteca</strong> (<em>APIs &amp; Services → Library</em>).</li>
+        <li>Busque por <code>Google Drive API</code> e clique no resultado oficial.</li>
+        <li>Clique no botão azul <strong>Ativar</strong> (<em>Enable</em>).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="passo">
+    <span class="numero" aria-hidden="true">3</span>
+    <h2>Configurar a tela de consentimento OAuth</h2>
+    <div class="corpo">
+      <p>Antes de gerar as chaves, o Google pede os dados básicos do aplicativo:</p>
+      <ul>
+        <li>Vá em <strong>APIs e serviços → Tela de permissão OAuth</strong> (<em>OAuth consent screen</em>).</li>
+        <li>Escolha <strong>Externo</strong> (<em>External</em>) e clique em <strong>Criar</strong>.</li>
+        <li>Preencha o nome do app (ex.: <code>SyncDrive</code>) e seu e-mail nos campos obrigatórios.</li>
+        <li>Em <strong>Usuários de teste</strong> (<em>Test users</em>), adicione o seu próprio e-mail do Gmail.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="nota aviso"><p><strong>Sobre os 7 dias:</strong> projetos no modo <em>Testing</em> perdem a autorização a cada 7 dias. Para não precisar reconectar toda semana, clique em <strong>Publicar aplicativo</strong> (<em>Publish App</em>) na tela de consentimento. Para uso pessoal não é preciso passar pela verificação do Google: na primeira vez, basta clicar em “Avançado → Ir para SyncDrive”.</p></div>
+
+  <section class="passo">
+    <span class="numero" aria-hidden="true">4</span>
+    <h2>Criar o ID do cliente OAuth (App para computador)</h2>
+    <div class="corpo">
+      <p>Agora gere o par de chaves que o SyncDrive vai usar:</p>
+      <ul>
+        <li>Abra <strong>APIs e serviços → Credenciais</strong> (<em>Credentials</em>).</li>
+        <li>Clique em <strong>+ Criar credenciais → ID do cliente OAuth</strong>.</li>
+        <li>Em <strong>Tipo de aplicativo</strong>, selecione <strong>App para computador</strong> (<em>Desktop app</em>).</li>
+        <li>Clique em <strong>Criar</strong> e copie o <code>Client ID</code> e o <code>Client Secret</code> exibidos na janela.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="passo">
+    <span class="numero" aria-hidden="true">5</span>
+    <h2>Colar as chaves no SyncDrive</h2>
+    <div class="corpo">
+      <p>Por fim, informe as chaves no aplicativo:</p>
+      <ul>
+        <li>Abra o SyncDrive e vá em <strong>Ajustes → Contas e Avançado → Avançado · Google Drive</strong>.</li>
+        <li>Cole o <code>client_id</code> e o <code>client_secret</code> nos campos correspondentes.</li>
+        <li>Clique em <strong>Salvar credenciais</strong>. O selo no topo do cartão muda para <strong>seu projeto</strong>.</li>
+        <li>Se já tinha uma conta do Google Drive conectada, desconecte e conecte de novo para ela passar a usar a sua cota.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="nota"><p><strong>Como saber que deu certo:</strong> o cartão <strong>Avançado · Google Drive</strong> passa a mostrar o selo <strong>seu projeto</strong>, e as contas Google conectadas depois disso aparecem com o selo <strong>cota própria</strong>.</p></div>
+
+  <section class="duvidas">
+    <h2>Problemas comuns</h2>
+    <dl>
+      <dt>O Google diz que não verificou o app</dt>
+      <dd>É normal num projeto seu em modo de teste. Na tela de aviso, clique em <strong>Avançado</strong> e depois em <strong>Ir para</strong> o nome do seu app.</dd>
+      <dt>Erro 403: access_denied</dt>
+      <dd>A conta que você está conectando não está em <strong>Usuários de teste</strong>. Volte ao passo 3 e adicione o e-mail dela.</dd>
+      <dt>Preciso reconectar a conta toda semana</dt>
+      <dd>Projetos no modo <em>Testing</em> perdem a autorização em 7 dias. Publique o app, como no aviso acima do passo 4.</dd>
+      <dt>O selo não mudou para “seu projeto”</dt>
+      <dd>Confira se colou os dois valores e clicou em <strong>Salvar credenciais</strong>. O <code>client_id</code> termina em <code>.apps.googleusercontent.com</code>.</dd>
+    </dl>
+  </section>
+</div>
+</main>
+<footer>
+  <div class="miolo">
+    <a class="marca" href="index.html"><img src="logo.svg" alt="">SyncDrive</a>
+    <a href="guia-oauth.html">Chave do Google</a>
+    <a href="privacidade.html">Privacidade</a>
+    <span>Feito a partir do BrisaSync, de código aberto (licença MIT).</span>
+  </div>
+</footer>
+</body>
+</html>

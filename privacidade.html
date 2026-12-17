@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Política de privacidade — SyncDrive</title>
+<meta name="description" content="O SyncDrive não tem servidor nem telemetria: o que ele acessa, o que sai do computador e como apagar tudo.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<!-- Página do SyncDrive. Um arquivo só, sem nada de fora: abre direto do disco. -->
+<style>
+:root {
+  --fundo: #040907; --fundo-2: #07100c;
+  --tinta: #ecf7f1; --suave: #a9bcb2; --apagado: #73867c;
+  --menta: #6ff5b4; --verde: #22c57a; --ciano: #38d6c4;
+  --linha: rgba(255, 255, 255, 0.08); --linha-forte: rgba(255, 255, 255, 0.14);
+  --vidro: rgba(255, 255, 255, 0.04); --aviso: #f5b544;
+  --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--fundo); scroll-behavior: smooth; }
+body {
+  margin: 0; color: var(--tinta); overflow-x: hidden;
+  background: radial-gradient(900px 480px at 50% -160px, rgba(34, 197, 122, 0.16), transparent 70%), var(--fundo);
+  font-family: Inter, Cantarell, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+}
+a { color: var(--menta); }
+h1, h2 { margin: 0; letter-spacing: -0.025em; line-height: 1.15; }
+p { margin: 0; }
+code { font-family: var(--mono); font-size: 0.9em; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--linha); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
+::selection { background: rgba(111, 245, 180, 0.3); }
+:focus-visible { outline: 2px solid var(--menta); outline-offset: 3px; border-radius: 8px; }
+.miolo { width: min(860px, 100% - 40px); margin-inline: auto; }
+.topo { padding: 22px 0; }
+.topo .miolo { display: flex; align-items: center; gap: 20px; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 720; font-size: 17px; color: var(--tinta); text-decoration: none; letter-spacing: -0.02em; }
+.marca img { width: 30px; height: 30px; }
+.topo nav { margin-left: auto; display: flex; gap: 22px; flex-wrap: wrap; }
+.topo nav a { color: var(--suave); text-decoration: none; font-size: 14.5px; font-weight: 520; }
+.topo nav a:hover, .topo nav a[aria-current] { color: var(--tinta); }
+.cabeca { padding: 46px 0 34px; }
+.cabeca h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 760; }
+.cabeca p { margin-top: 16px; color: var(--suave); font-size: 18px; max-width: 62ch; }
+.cabeca .data { font-size: 14px; color: var(--apagado); }
+main { padding-bottom: 80px; }
+.nota { display: flex; gap: 14px; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--linha-forte); background: var(--vidro); color: var(--suave); margin: 18px 0; }
+.nota b, .nota strong { color: var(--tinta); }
+.nota::before { content: ""; flex: none; width: 4px; border-radius: 4px; background: var(--menta); }
+.nota.aviso::before { background: var(--aviso); }
+.passo { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; padding: 24px; margin: 18px 0; border-radius: 20px; border: 1px solid var(--linha); background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)); }
+.passo .numero { grid-row: span 2; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 760; color: #04130c; background: linear-gradient(135deg, var(--menta), var(--verde)); }
+.passo h2 { font-size: 20px; align-self: center; }
+.passo .corpo { color: var(--suave); }
+.passo ul { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.passo strong, .texto strong, dd strong { color: var(--tinta); }
+@media (max-width: 560px) { .passo { grid-template-columns: 1fr; } .passo .numero { grid-row: auto; } }
+.texto h2, .duvidas h2 { font-size: 23px; margin: 44px 0 14px; }
+.texto p, .texto ul, .texto ol { color: var(--suave); margin: 0 0 14px; }
+.texto ul, .texto ol { padding-left: 22px; display: grid; gap: 8px; }
+.tabela { overflow-x: auto; border: 1px solid var(--linha); border-radius: 16px; margin: 0 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 13px 16px; border-bottom: 1px solid var(--linha); color: var(--suave); }
+th { color: var(--tinta); font-weight: 650; background: rgba(255, 255, 255, 0.04); }
+tr:last-child td { border-bottom: 0; }
+@media (max-width: 640px) {
+  thead { display: none; }
+  tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+  tr:last-child { border-bottom: 0; }
+  td { display: block; border: 0; padding: 6px 16px; }
+  td::before { content: attr(data-rotulo); display: block; font-size: 12px; color: var(--apagado); text-transform: uppercase; letter-spacing: 0.06em; }
+}
+dl { margin: 0; display: grid; gap: 10px; }
+dt { font-weight: 650; }
+dd { margin: 0 0 12px; color: var(--suave); }
+footer { padding: 30px 0 44px; color: var(--apagado); font-size: 14px; border-top: 1px solid var(--linha); }
+footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
+footer a { color: var(--suave); text-decoration: none; }
+footer a:hover { color: var(--tinta); }
+footer span:last-child { margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="topo">
+  <div class="miolo">
+    <a class="marca" href="index.html"><img src="logo.svg" alt="">SyncDrive</a>
+    <nav aria-label="Páginas">
+      <a href="index.html#baixar">Disponibilidade</a>
+      <a href="guia-oauth.html">Chave do Google</a>
+      <a href="privacidade.html" aria-current="page">Privacidade</a>
+    </nav>
+  </div>
+</div>
+<main>
+<div class="miolo">
+  <div class="cabeca">
+    <h1>Política de privacidade do SyncDrive</h1>
+    <p class="data">Última atualização: 2 de dezembro de 2026.</p>
+  </div>
+  <div class="texto">
+    <p>O SyncDrive é um aplicativo de desktop que mantém pastas deste computador em sincronização bidirecional com o Google Drive, OneDrive e Nextcloud. <strong>Não existe servidor do SyncDrive</strong>: nada do seu conteúdo passa por máquinas nossas, porque não temos nenhuma.</p>
+    <h2>Que dados o aplicativo acessa</h2>
+    <div class="tabela"><table><thead><tr><th>Dado</th><th>Para quê</th><th>Onde fica</th></tr></thead><tbody><tr><td data-rotulo="Dado">Arquivos e pastas da nuvem <strong>que você escolhe sincronizar</strong></td><td data-rotulo="Para quê">Copiar de/para a pasta local que você indicou (bisync)</td><td data-rotulo="Onde fica">No seu computador e no provedor que você conectou</td></tr><tr><td data-rotulo="Dado">Nome, e-mail e cota da sua conta (Google, OneDrive ou Nextcloud)</td><td data-rotulo="Para quê">Mostrar o card da conta e o uso de armazenamento</td><td data-rotulo="Onde fica">No seu computador</td></tr><tr><td data-rotulo="Dado">Conta Apple (iCloud), se você conectar: e-mail, senha e sessão</td><td data-rotulo="Para quê">Entrar no iCloud Drive e nas Fotos do iCloud. A Apple não oferece autorização pelo navegador: o rclone precisa da senha da conta, que fica guardada embaralhada (não criptografada) para a sessão se renovar sozinha</td><td data-rotulo="Onde fica"><code>~/.config/rclone/rclone.conf</code>, permissão <code>0600</code></td></tr><tr><td data-rotulo="Dado">Tokens de acesso (OAuth)</td><td data-rotulo="Para quê">Falar com a API do provedor sem pedir sua senha a cada vez</td><td data-rotulo="Onde fica"><code>~/.config/rclone/rclone.conf</code> (<code>%APPDATA%\rclone</code>), permissão <code>0600</code></td></tr><tr><td data-rotulo="Dado">Cópia de segurança de arquivos substituídos ou apagados na nuvem durante a sincronização</td><td data-rotulo="Para quê">Não perder um arquivo que o outro lado sobrescreveu ou apagou</td><td data-rotulo="Onde fica">Na <strong>sua própria conta</strong> na nuvem, na pasta <code>.syncdrive-lixeira/&lt;id da pasta&gt;</code>; nada fica em máquinas nossas</td></tr><tr><td data-rotulo="Dado">Ajustes e histórico de atividade</td><td data-rotulo="Para quê">Manter as preferências e mostrar o que foi sincronizado</td><td data-rotulo="Onde fica"><code>~/.config/app.syncdrive.SyncDrive</code> (<code>%APPDATA%\app.syncdrive.SyncDrive</code>)</td></tr></tbody></table></div>
+    <p>O aplicativo <strong>não</strong> lê arquivos fora das pastas que você adicionou, <strong>não</strong> acessa Gmail, contatos ou calendário, e <strong>não</strong> guarda cópia do seu conteúdo em lugar nenhum além do computador e da conta que você conectou. As Fotos do iCloud só são lidas se você as conectar, e só para mostrá-las como pasta: o app nunca envia, altera ou apaga fotos.</p>
+    <h2>Escopo do Google Drive</h2>
+    <p>O SyncDrive pede o escopo <code>https://www.googleapis.com/auth/drive</code> porque a sincronização precisa ler e gravar arquivos que <strong>já existem</strong> na sua conta — é o caso de uma pasta de trabalho que você quer manter igual nos dois lados. O escopo mais restrito (<code>drive.file</code>) só enxerga arquivos criados pelo próprio aplicativo, o que impediria a sincronização de pastas existentes. O acesso é usado exclusivamente para transferir os arquivos das pastas que você escolheu.</p>
+    <h2>O que sai do seu computador</h2>
+    <ul><li>Requisições para as APIs do <strong>Google</strong>, <strong>Microsoft</strong>, da <strong>Apple</strong> (iCloud) ou do seu servidor <strong>Nextcloud</strong> (as mesmas que o seu navegador faria ao usar o serviço na web), autenticadas com o token ou credencial da sua conta.</li><li>Uma requisição para <code>https://api.github.com</code> perguntando a última versão publicada: sozinha, ao abrir o app e uma vez por dia, e quando você clica em "Verificar" em Ajustes → Sobre. Ela não leva identificador seu, arquivos, nomes de pastas nem token. A consulta automática desliga em Ajustes → Sobre → "Procurar atualizações sozinho"; desligada, o GitHub só é consultado pelo botão.</li></ul>
+    <p>Não há telemetria, análise de uso, crash reporting remoto nem publicidade.</p>
+    <h2>Como os dados são usados</h2>
+    <p>Os dados do Google têm uma única finalidade: transferir os arquivos das pastas que você escolheu entre o Drive e o seu computador, e mostrar no aplicativo o nome, o e-mail e a cota da conta. Não há outra finalidade, não há análise de uso e não há uso publicitário.</p>
+    <h2>Com quem os dados são compartilhados</h2>
+    <p><strong>Com ninguém.</strong> O SyncDrive não tem servidor e não envia seus arquivos, seu token ou seu e-mail para terceiros. Só veem os dados: você, o computador onde o aplicativo roda e o provedor que você conectou (Google, Microsoft ou seu servidor Nextcloud) — este último porque é ele quem hospeda a sua pasta. Nada é vendido, alugado ou cedido a corretores de dados, anunciantes ou qualquer outro terceiro.</p>
+    <h2>Como os dados são protegidos</h2>
+    <ul><li>O token OAuth fica só no seu computador, em <code>rclone.conf</code>, com permissão <code>0600</code> (só o seu usuário lê).</li><li>Todo o tráfego com os provedores vai por HTTPS, com verificação de certificado.</li><li>Não existe servidor do SyncDrive, então não existe base de dados nossa para vazar: o que não é coletado não pode ser perdido.</li><li>O código é aberto (licença MIT): qualquer pessoa pode conferir o que o aplicativo faz com os dados.</li></ul>
+    <h2>Uso limitado dos dados do Google (Limited Use)</h2>
+    <p>O uso das informações recebidas das APIs do Google pelo SyncDrive está em conformidade com a <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de Dados do Usuário dos Serviços de API do Google</a>, incluindo os requisitos de Uso Limitado.</p>
+    <p>O SyncDrive não usa dados do Google para desenvolver, melhorar ou treinar modelos de inteligência artificial ou de aprendizado de máquina, e não os transfere para serviços de terceiros que façam isso — o aplicativo não usa IA/ML em nenhuma função.</p>
+    <h2>Relatório de diagnóstico</h2>
+    <p>O relatório (Ajustes → Sobre → Salvar) é gerado <strong>localmente</strong> e só é enviado se você mesmo enviar. Ele contém versão do app, sistema, versão do rclone, nomes das contas e das pastas, ajustes e os últimos erros — nunca senhas, tokens ou o <code>client_secret</code> do OAuth.</p>
+    <h2>Por quanto tempo os dados ficam e como apagá-los</h2>
+    <p><strong>Retenção:</strong> nada é guardado em servidores nossos, porque não temos nenhum. No seu computador, o token da conta fica até você desconectar a conta no aplicativo; os ajustes e o histórico ficam até você desinstalar e apagar as pastas de configuração; os arquivos sincronizados ficam na pasta local e no Drive, e apagar de um lado apaga do outro, como em qualquer sincronização.</p>
+    <p>Na pasta <code>.syncdrive-lixeira</code> cada arquivo fica numa subpasta com a data em que entrou nela; o aplicativo apaga sozinho o que tem mais de 30 dias (como na lixeira local). Para liberar espaço antes disso, apague-a você mesmo, no provedor.</p>
+    <ol><li><strong>Desconectar uma conta</strong> (Visão geral → Contas): apaga as credenciais dela do <code>rclone.conf</code> e o estado do bisync daquelas pastas.</li><li><strong>Desinstalar</strong> o aplicativo: os arquivos ficam em <code>~/.config/app.syncdrive.SyncDrive</code> e <code>~/.config/rclone</code>. Apague essas duas pastas para remover tudo. Seus arquivos na nuvem não são tocados.</li><li><strong>Revogar o acesso</strong> direto no provedor: <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a> (Google) ou <a href="https://account.live.com/consent/Manage">account.live.com/consent/Manage</a> (Microsoft).</li></ol>
+    <h2>Contato</h2>
+    <p>Dúvidas sobre privacidade: abra uma issue em <a href="https://github.com/brandaobm7/syncdrive-site/issues">github.com/brandaobm7/syncdrive-site/issues</a>.</p>
+    <div lang="en">
+    <h2>Privacy policy — English summary</h2>
+    <p>SyncDrive is an open-source desktop application (MIT) that keeps folders on your computer in two-way sync with Google Drive, OneDrive, or Nextcloud. It has <strong>no server</strong>: your files and credentials never reach us.</p>
+    <p>The application only accesses the files and folders you explicitly add to it, plus your account name, e-mail and storage quota (to show them in the interface). OAuth tokens and settings are stored locally with <code>0600</code> permissions. The <code>https://www.googleapis.com/auth/drive</code> scope is requested because syncing an existing folder requires reading and writing files the app did not create — the narrower <code>drive.file</code> scope would only cover app-created files. Data received from Google APIs is used solely to transfer the files in the folders you selected.</p>
+    <p>If you connect an Apple account (iCloud Drive / iCloud Photos), its e-mail, password (obscured, not encrypted — Apple offers no browser authorization, so rclone needs it to renew the session) and session are stored in <code>~/.config/rclone/rclone.conf</code> with <code>0600</code> permissions. iCloud Photos is only read, never changed.</p>
+    <p>Network requests go only to the Google, Microsoft, Apple (iCloud), or your Nextcloud server APIs, and to <code>api.github.com</code> to ask for the latest release — on launch and once a day, and when you press "Check" in Settings → About. The automatic check can be turned off in Settings → About → "Check for updates automatically". There is no telemetry, analytics, remote crash reporting or advertising.</p>
+    <p><strong>Cloud trash folder:</strong> files replaced or deleted on the cloud side during a sync are moved to <code>.syncdrive-lixeira/&lt;folder id&gt;</code> in your own cloud account (never to a server of ours), in a subfolder named after the day they got there. The app removes items older than 30 days automatically (as with the local trash); to free space sooner, delete the folder yourself at the provider.</p>
+    <p><strong>Data use:</strong> Google user data is used for one purpose only — transferring the files of the folders you selected between your Drive and your computer, and showing your account name, e-mail and quota in the app. No analytics, no advertising.</p>
+    <p><strong>Data transfer:</strong> nothing is shared with third parties. There is no server of ours; data is never sold, rented or handed to data brokers, advertisers or any other party.</p>
+    <p><strong>Data protection:</strong> the OAuth token stays on your machine in <code>rclone.conf</code> with <code>0600</code> permissions, all traffic to your cloud providers uses HTTPS with certificate validation, and there is no server-side database of ours that could leak.</p>
+    <p><strong>Retention and deletion:</strong> nothing is retained on our side. The account token stays on your computer until you disconnect the account; settings and history stay until you uninstall and remove the configuration folders; synced files stay in your local folder and in your Drive, and deleting one side deletes the other, as in any sync tool.</p>
+    <p><strong>Limited Use:</strong> SyncDrive's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. Google user data is not used to develop, improve or train AI/ML models and is not transferred to third-party AI/ML services; the app does not use AI/ML at all.</p>
+    <p>To delete your data: disconnect the account in the app, remove <code>~/.config/app.syncdrive.SyncDrive</code> and <code>~/.config/rclone</code>, and revoke access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. Contact: open an issue at <a href="https://github.com/brandaobm7/syncdrive-site/issues">github.com/brandaobm7/syncdrive-site/issues</a>.</p>
+    </div>
+  </div>
+</div>
+</main>
+<footer>
+  <div class="miolo">
+    <a class="marca" href="index.html"><img src="logo.svg" alt="">SyncDrive</a>
+    <a href="guia-oauth.html">Chave do Google</a>
+    <a href="privacidade.html">Privacidade</a>
+    <span>Feito a partir do BrisaSync, de código aberto (licença MIT).</span>
+  </div>
+</footer>
+</body>
+</html>
