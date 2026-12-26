@@ -419,8 +419,9 @@ footer a:not(.marca):hover { color: var(--tinta); }
     <a class="marca" href="#"><img src="logo.svg" alt="">SyncDrive</a>
     <nav aria-label="Seções">
       <a href="#recursos">Recursos</a>
+      <a href="#baixar">Baixar</a>
       <a href="#passos">Primeiros passos</a>
-      <a class="botao cheio pequeno" href="#baixar">Disponibilidade</a>
+      <a class="botao cheio pequeno" href="#baixar">Baixar</a>
     </nav>
   </div>
 </div>
@@ -430,11 +431,11 @@ footer a:not(.marca):hover { color: var(--tinta); }
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="malha" aria-hidden="true"></div>
   <div class="miolo">
-    <a class="novidade entra" style="--i:0" href="#baixar"><b>Exclusivo para Linux</b>Versão 1.2.0-beta.6</a>
+    <a class="novidade entra" style="--i:0" href="#baixar"><b>Exclusivo para Linux</b>Versão 1.2.0-beta.7</a>
     <h1 class="entra" style="--i:1">Sua nuvem como <em class="degrade">uma pasta</em> do computador</h1>
     <p class="resumo entra" style="--i:2">O SyncDrive mostra a sua nuvem no gerenciador de arquivos. Tudo aparece sem ocupar espaço: cada arquivo só é baixado quando você abre.</p>
     <div class="acoes entra" style="--i:3">
-      <a class="botao cheio" href="#baixar"><svg aria-hidden="true"><use href="#i-baixar"/></svg>Ver a disponibilidade</a>
+      <a class="botao cheio" href="#baixar"><svg aria-hidden="true"><use href="#i-baixar"/></svg>Baixar para o meu sistema</a>
       <a class="botao vazado" href="#recursos">Ver o que ele faz<svg aria-hidden="true"><use href="#i-seta"/></svg></a>
     </div>
     <p class="nuvens entra" style="--i:4">Feito só para Linux. Funciona com <b>Google Drive</b>, <b>OneDrive</b>, <b>Nextcloud</b> e <b>iCloud</b>.</p>
@@ -548,10 +549,10 @@ footer a:not(.marca):hover { color: var(--tinta); }
   <div class="miolo">
     <div class="linux" data-surgir>
       <div class="abre">
-        <p class="sobretitulo">Disponibilidade · versão 1.2.0-beta.6</p>
-        <h2>Em testes, <em class="degrade">ainda sem download público</em></h2>
+        <p class="sobretitulo">Baixar · versão 1.2.0-beta.7</p>
+        <h2>Qual pacote serve para <em class="degrade">o seu sistema</em></h2>
         <p class="so-linux"><b>Exclusivo para Linux</b><span>Não existe versão para Windows nem para macOS.</span></p>
-        <p>Feito para Ubuntu, Zorin OS, Debian, Deepin e Fedora, com AppImage para os demais. Nesta fase de testes os pacotes ainda não são oferecidos para download público; quando forem, aparecem aqui.</p>
+        <p>Toque no nome do seu sistema para acender o cartão certo. Todos são para computadores de 64 bits (amd64).</p>
       </div>
 
       <div class="tux-palco" role="img" aria-label="Ilustração: o pinguim do Linux digitando num notebook que tem a logo do SyncDrive na tampa.">
@@ -610,6 +611,133 @@ footer a:not(.marca):hover { color: var(--tinta); }
         </div>
       </div>
     </div>
+
+    <div class="escolha" role="group" aria-label="Qual é o seu sistema" data-surgir>
+      <button type="button" data-sistema="" aria-pressed="true">Todos</button>
+      <button type="button" data-sistema="ubuntu" aria-pressed="false">Ubuntu</button>
+      <button type="button" data-sistema="zorin" aria-pressed="false">Zorin OS</button>
+      <button type="button" data-sistema="debian" aria-pressed="false">Debian</button>
+      <button type="button" data-sistema="deepin" aria-pressed="false">Deepin</button>
+      <button type="button" data-sistema="fedora" aria-pressed="false">Fedora</button>
+      <button type="button" data-sistema="bluefin" aria-pressed="false">Bluefin</button>
+      <button type="button" data-sistema="bazzite" aria-pressed="false">Bazzite</button>
+    </div>
+
+    <div class="pacotes" data-escada>
+
+      <article class="pacote cartao" data-surgir data-sistemas="ubuntu zorin debian">
+        <header>
+          <div class="sigla" style="--cor:#e95420">Ub</div>
+          <div><h3>Ubuntu, Zorin OS e Debian</h3><small>Ubuntu 24.04, Zorin OS 18, Debian 13 ou mais novos, com o GNOME</small></div>
+          <span class="etiqueta">.deb</span>
+        </header>
+        <div class="detalhes">
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Um pacote só serve aos três</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Selos e menu no Arquivos; no Debian, também o ícone do SyncDrive na lateral</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Testado no Ubuntu 26.10 e, em máquina virtual, no Zorin OS 18.1 e no Debian 13</li>
+        </ul>
+        </div>
+        <div class="acao">
+        <div class="comando"><code>sudo apt install ./SyncDrive_1.2.0-beta.7_amd64.deb</code><button type="button" data-copiar>Copiar</button></div>
+        <div class="pe">
+          <a class="botao cheio pequeno" href="https://github.com/brandaobm7/syncdrive-site/releases/download/v1.2.0-beta.7/SyncDrive_1.2.0-beta.7_amd64.deb"><svg aria-hidden="true"><use href="#i-baixar"/></svg>Baixar .deb</a>
+          <small>34 MB</small>
+        </div>
+        </div>
+      </article>
+
+      <article class="pacote cartao" data-surgir data-sistemas="deepin">
+        <header>
+          <div class="sigla" style="--cor:#0a6cff">De</div>
+          <div><h3>Deepin</h3><small>Deepin 25</small></div>
+          <span class="etiqueta">.deb do Deepin</span>
+        </header>
+        <div class="detalhes">
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Selos e menu no gerenciador de arquivos do Deepin</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Opção de ícone do SyncDrive na lateral</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Testado no Deepin 25.3 (máquina virtual)</li>
+        </ul>
+        </div>
+        <p class="aviso"><b>Ainda não saiu:</b> o pacote do Deepin da versão 1.2.0-beta.7 ainda não foi publicado. Ele é feito à parte, dentro do próprio Deepin, e aparece aqui quando estiver pronto.</p>
+      </article>
+
+      <article class="pacote cartao" data-surgir data-sistemas="fedora">
+        <header>
+          <div class="sigla" style="--cor:#3c6eb4">Fe</div>
+          <div><h3>Fedora</h3><small>Fedora Workstation 45, com o GNOME</small></div>
+          <span class="etiqueta">.rpm</span>
+        </header>
+        <div class="detalhes">
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>O dnf instala junto o que o app precisa</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Selos, menu e ícone do SyncDrive na lateral do Arquivos</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Testado no Fedora Workstation 45 (máquina virtual)</li>
+        </ul>
+        </div>
+        <div class="acao">
+        <div class="comando"><code>sudo dnf install ./syncdrive-1.2.0.beta.7-1.x86_64.rpm</code><button type="button" data-copiar>Copiar</button></div>
+        <div class="pe">
+          <a class="botao cheio pequeno" href="https://github.com/brandaobm7/syncdrive-site/releases/download/v1.2.0-beta.7/syncdrive-1.2.0.beta.7-1.x86_64.rpm"><svg aria-hidden="true"><use href="#i-baixar"/></svg>Baixar .rpm</a>
+          <small>33 MB</small>
+        </div>
+        </div>
+        <p class="aviso"><b>Ícone na barra:</b> o Fedora não mostra ícones de bandeja sozinho. Instale a extensão com <code class="t">sudo dnf install gnome-shell-extension-appindicator</code>, saia da sessão, entre de novo e ligue-a com <code class="t">gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com</code>. Sem ela o app funciona igual: para ver a janela, abra o SyncDrive de novo.</p>
+      </article>
+
+      <article class="pacote cartao" data-surgir data-sistemas="bluefin">
+        <header>
+          <div class="sigla" style="--cor:#3f5fd6">Bl</div>
+          <div><h3>Bluefin</h3><small>Base Fedora 45, com o GNOME</small></div>
+          <span class="etiqueta">AppImage</span>
+        </header>
+        <div class="detalhes">
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Não instala nada: é um arquivo só</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Cria sozinho o atalho no menu de aplicativos</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Versão anterior testada no Bluefin; a atual, no Bazzite, de mesma base</li>
+        </ul>
+        </div>
+        <div class="acao">
+        <div class="comando"><code>chmod +x SyncDrive_1.2.0-beta.7_amd64.AppImage &amp;&amp; ./SyncDrive_1.2.0-beta.7_amd64.AppImage</code><button type="button" data-copiar>Copiar</button></div>
+        <div class="pe">
+          <a class="botao cheio pequeno" href="https://github.com/brandaobm7/syncdrive-site/releases/download/v1.2.0-beta.7/SyncDrive_1.2.0-beta.7_amd64.AppImage"><svg aria-hidden="true"><use href="#i-baixar"/></svg>Baixar AppImage</a>
+          <small>109 MB</small>
+        </div>
+        </div>
+      </article>
+
+      <article class="pacote cartao" data-surgir data-sistemas="bazzite">
+        <header>
+          <div class="sigla" style="--cor:#7b3fe4">Bz</div>
+          <div><h3>Bazzite</h3><small>Edição GNOME, base Fedora 45</small></div>
+          <span class="etiqueta">AppImage</span>
+        </header>
+        <div class="detalhes">
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>É o mesmo AppImage do Bluefin</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Testado no Bazzite GNOME (máquina virtual)</li>
+        </ul>
+        </div>
+        <div class="acao">
+        <div class="comando"><code>chmod +x SyncDrive_1.2.0-beta.7_amd64.AppImage &amp;&amp; ./SyncDrive_1.2.0-beta.7_amd64.AppImage</code><button type="button" data-copiar>Copiar</button></div>
+        <div class="pe">
+          <a class="botao cheio pequeno" href="https://github.com/brandaobm7/syncdrive-site/releases/download/v1.2.0-beta.7/SyncDrive_1.2.0-beta.7_amd64.AppImage"><svg aria-hidden="true"><use href="#i-baixar"/></svg>Baixar AppImage</a>
+          <small>109 MB</small>
+        </div>
+        </div>
+        <p class="aviso"><b>Antes de usar:</b> o Bazzite traz no Arquivos uma extensão de ROMs que baixa tudo o que está em cada pasta aberta na nuvem. Remova com <code class="t">rpm-ostree override remove rom-properties-gtk4</code> e reinicie. O SyncDrive também avisa disso em Ajustes.</p>
+      </article>
+
+    </div>
+
+    <div class="rodape-baixar" data-surgir>
+      <p><b>Não sabe qual é o seu sistema?</b> Rode <code class="t">cat /etc/os-release</code> no terminal e veja a linha que começa com <code class="t">NAME</code>.</p>
+      <p><b>O AppImage</b> pede a glibc 2.35 ou mais nova (Ubuntu 22.04, Debian 12, Fedora 36 em diante; confira com <code class="t">ldd --version</code>). O da versão anterior foi aberto, em máquina virtual, no Zorin OS 18.1, no Debian 13 e no Bazzite; o desta versão ainda não foi testado nesses sistemas.</p>
+      <p><b>Atualizações:</b> quem instala pelo <code class="t">.deb</code> ou pelo AppImage recebe as próximas versões pelo próprio app, que avisa e instala com um clique. No <code class="t">.rpm</code> o app avisa e abre a página da versão.</p>
+      <p><b>Ainda não há</b> selos no KDE (Dolphin).</p>
+    </div>
   </div>
 </section>
 
@@ -617,10 +745,10 @@ footer a:not(.marca):hover { color: var(--tinta); }
   <div class="miolo">
     <div class="abre" data-surgir>
       <p class="sobretitulo">Primeiros passos</p>
-      <h2>Da instalação à pasta em <em class="degrade">três passos</em></h2>
+      <h2>Do download à pasta em <em class="degrade">três passos</em></h2>
     </div>
     <div class="passos" data-escada>
-      <div class="cartao passo" data-surgir><b class="n" aria-hidden="true">01</b><h3>Instale e abra</h3><p>Instale o pacote do seu sistema. O SyncDrive aparece no menu de aplicativos e na bandeja.</p></div>
+      <div class="cartao passo" data-surgir><b class="n" aria-hidden="true">01</b><h3>Instale e abra</h3><p>Baixe o pacote do seu sistema e rode o comando do cartão. O SyncDrive aparece no menu de aplicativos e na bandeja.</p></div>
       <div class="cartao passo" data-surgir><b class="n" aria-hidden="true">02</b><h3>Conecte a sua conta</h3><p>Escolha a nuvem e autorize o acesso. No Google Drive e no OneDrive isso é feito na página oficial, que abre no navegador.</p></div>
       <div class="cartao passo" data-surgir><b class="n" aria-hidden="true">03</b><h3>Escolha como usar</h3><p><b>Sob demanda</b> mostra tudo sem ocupar espaço. <b>Espelho completo</b> guarda uma cópia aqui. Dá para mudar depois em Ajustes.</p></div>
     </div>
@@ -633,8 +761,8 @@ footer a:not(.marca):hover { color: var(--tinta); }
       <div class="aurora" aria-hidden="true"><i></i><i></i></div>
       <img src="logo.svg" alt="">
       <h2>A sua nuvem, <em class="degrade">do jeito de uma pasta</em></h2>
-      <p>Exclusivo para Linux. Instale, conecte a conta e a nuvem aparece como pasta em poucos minutos.</p>
-      <a class="botao cheio" href="#baixar"><svg aria-hidden="true"><use href="#i-baixar"/></svg>Ver a disponibilidade</a>
+      <p>Exclusivo para Linux. Escolha o pacote do seu sistema e conecte a conta em poucos minutos.</p>
+      <a class="botao cheio" href="#baixar"><svg aria-hidden="true"><use href="#i-baixar"/></svg>Escolher o meu pacote</a>
     </div>
   </div>
 </section>
@@ -643,7 +771,7 @@ footer a:not(.marca):hover { color: var(--tinta); }
 <footer>
   <div class="miolo">
     <a class="marca" href="#"><img src="logo.svg" alt="">SyncDrive</a>
-    <span>Versão 1.2.0-beta.6 · exclusivo para Linux</span>
+    <span>Versão 1.2.0-beta.7 · exclusivo para Linux</span>
     <a href="guia-oauth.html">Chave do Google</a>
     <a href="privacidade.html">Privacidade</a>
     <span>Feito a partir do BrisaSync, de código aberto (licença MIT).</span>
