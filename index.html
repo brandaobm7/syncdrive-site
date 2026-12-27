@@ -616,26 +616,28 @@ footer a:not(.marca):hover { color: var(--tinta); }
       <button type="button" data-sistema="" aria-pressed="true">Todos</button>
       <button type="button" data-sistema="ubuntu" aria-pressed="false">Ubuntu</button>
       <button type="button" data-sistema="zorin" aria-pressed="false">Zorin OS</button>
+      <button type="button" data-sistema="anduinos" aria-pressed="false">AnduinOS</button>
       <button type="button" data-sistema="debian" aria-pressed="false">Debian</button>
       <button type="button" data-sistema="deepin" aria-pressed="false">Deepin</button>
       <button type="button" data-sistema="fedora" aria-pressed="false">Fedora</button>
       <button type="button" data-sistema="bluefin" aria-pressed="false">Bluefin</button>
       <button type="button" data-sistema="bazzite" aria-pressed="false">Bazzite</button>
+      <button type="button" data-sistema="silverblue" aria-pressed="false">Silverblue</button>
     </div>
 
     <div class="pacotes" data-escada>
 
-      <article class="pacote cartao" data-surgir data-sistemas="ubuntu zorin debian">
+      <article class="pacote cartao" data-surgir data-sistemas="ubuntu zorin anduinos debian">
         <header>
           <div class="sigla" style="--cor:#e95420">Ub</div>
-          <div><h3>Ubuntu, Zorin OS e Debian</h3><small>Ubuntu 24.04, Zorin OS 18, Debian 13 ou mais novos, com o GNOME</small></div>
+          <div><h3>Ubuntu, Zorin OS, AnduinOS e Debian</h3><small>Ubuntu 24.04 e 26.04, Zorin OS 18.2, AnduinOS 2, Debian 13 ou mais novos, com o GNOME</small></div>
           <span class="etiqueta">.deb</span>
         </header>
         <div class="detalhes">
         <ul>
-          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Um pacote só serve aos três</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Um pacote só serve aos quatro</li>
           <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Selos e menu no Arquivos; no Debian, também o ícone do SyncDrive na lateral</li>
-          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Testado no Ubuntu 26.10 e, em máquina virtual, no Zorin OS 18.1 e no Debian 13</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Testado no Zorin OS 18.2 e, em máquina virtual, no Ubuntu 26.04 e no Debian 13; o AnduinOS 2 tem a base do Ubuntu 26.04</li>
         </ul>
         </div>
         <div class="acao">
@@ -673,7 +675,7 @@ footer a:not(.marca):hover { color: var(--tinta); }
         <ul>
           <li><svg aria-hidden="true"><use href="#i-certo"/></svg>O dnf instala junto o que o app precisa</li>
           <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Selos, menu e ícone do SyncDrive na lateral do Arquivos</li>
-          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Testado no Fedora Workstation 45 (máquina virtual)</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Testado no Fedora 45 com o ambiente do Workstation (máquina virtual)</li>
         </ul>
         </div>
         <div class="acao">
@@ -686,17 +688,17 @@ footer a:not(.marca):hover { color: var(--tinta); }
         <p class="aviso"><b>Ícone na barra:</b> o Fedora não mostra ícones de bandeja sozinho. Instale a extensão com <code class="t">sudo dnf install gnome-shell-extension-appindicator</code>, saia da sessão, entre de novo e ligue-a com <code class="t">gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com</code>. Sem ela o app funciona igual: para ver a janela, abra o SyncDrive de novo.</p>
       </article>
 
-      <article class="pacote cartao" data-surgir data-sistemas="bluefin">
+      <article class="pacote cartao" data-surgir data-sistemas="bluefin bazzite silverblue">
         <header>
           <div class="sigla" style="--cor:#3f5fd6">Bl</div>
-          <div><h3>Bluefin</h3><small>Base Fedora 45, com o GNOME</small></div>
+          <div><h3>Bluefin, Bazzite e Fedora Silverblue</h3><small>Fedora Atomic 45, com o GNOME</small></div>
           <span class="etiqueta">AppImage</span>
         </header>
         <div class="detalhes">
         <ul>
-          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Não instala nada: é um arquivo só</li>
-          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Cria sozinho o atalho no menu de aplicativos</li>
-          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Versão anterior testada no Bluefin; a atual, no Bazzite, de mesma base</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Um arquivo só serve aos três: a base é a mesma</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Não instala nada e cria sozinho o atalho no menu de aplicativos</li>
+          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Testado no Bluefin (máquina virtual); versão anterior, também no Bazzite. O Silverblue não foi testado</li>
         </ul>
         </div>
         <div class="acao">
@@ -706,35 +708,14 @@ footer a:not(.marca):hover { color: var(--tinta); }
           <small>109 MB</small>
         </div>
         </div>
-      </article>
-
-      <article class="pacote cartao" data-surgir data-sistemas="bazzite">
-        <header>
-          <div class="sigla" style="--cor:#7b3fe4">Bz</div>
-          <div><h3>Bazzite</h3><small>Edição GNOME, base Fedora 45</small></div>
-          <span class="etiqueta">AppImage</span>
-        </header>
-        <div class="detalhes">
-        <ul>
-          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>É o mesmo AppImage do Bluefin</li>
-          <li><svg aria-hidden="true"><use href="#i-certo"/></svg>Testado no Bazzite GNOME (máquina virtual)</li>
-        </ul>
-        </div>
-        <div class="acao">
-        <div class="comando"><code>chmod +x SyncDrive_1.2.0-beta.7_amd64.AppImage &amp;&amp; ./SyncDrive_1.2.0-beta.7_amd64.AppImage</code><button type="button" data-copiar>Copiar</button></div>
-        <div class="pe">
-          <a class="botao cheio pequeno" href="https://github.com/brandaobm7/syncdrive-site/releases/download/v1.2.0-beta.7/SyncDrive_1.2.0-beta.7_amd64.AppImage"><svg aria-hidden="true"><use href="#i-baixar"/></svg>Baixar AppImage</a>
-          <small>109 MB</small>
-        </div>
-        </div>
-        <p class="aviso"><b>Antes de usar:</b> o Bazzite traz no Arquivos uma extensão de ROMs que baixa tudo o que está em cada pasta aberta na nuvem. Remova com <code class="t">rpm-ostree override remove rom-properties-gtk4</code> e reinicie. O SyncDrive também avisa disso em Ajustes.</p>
+        <p class="aviso"><b>No Bazzite, antes de usar:</b> ele traz no Arquivos uma extensão de ROMs que baixa tudo o que está em cada pasta aberta na nuvem. Remova com <code class="t">rpm-ostree override remove rom-properties-gtk4</code> e reinicie. O SyncDrive também avisa disso em Ajustes.</p>
       </article>
 
     </div>
 
     <div class="rodape-baixar" data-surgir>
       <p><b>Não sabe qual é o seu sistema?</b> Rode <code class="t">cat /etc/os-release</code> no terminal e veja a linha que começa com <code class="t">NAME</code>.</p>
-      <p><b>O AppImage</b> pede a glibc 2.35 ou mais nova (Ubuntu 22.04, Debian 12, Fedora 36 em diante; confira com <code class="t">ldd --version</code>). O da versão anterior foi aberto, em máquina virtual, no Zorin OS 18.1, no Debian 13 e no Bazzite; o desta versão ainda não foi testado nesses sistemas.</p>
+      <p><b>O AppImage</b> pede a glibc 2.35 ou mais nova (Ubuntu 22.04, Debian 12, Fedora 36 em diante; confira com <code class="t">ldd --version</code>). O desta versão foi aberto no Bluefin (máquina virtual); o da versão anterior, também no Zorin OS 18.1, no Debian 13 e no Bazzite.</p>
       <p><b>Atualizações:</b> quem instala pelo <code class="t">.deb</code> ou pelo AppImage recebe as próximas versões pelo próprio app, que avisa e instala com um clique. No <code class="t">.rpm</code> o app avisa e abre a página da versão.</p>
       <p><b>Ainda não há</b> selos no KDE (Dolphin).</p>
     </div>
